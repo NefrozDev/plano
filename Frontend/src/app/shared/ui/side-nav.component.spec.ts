@@ -24,7 +24,6 @@ describe('SideNavComponent', () => {
       email: 'ada@example.com',
       locale: 'fr',
       avatarVersion: null,
-      termsAccepted: true,
     });
     TestBed.configureTestingModule({
       imports: [SideNavComponent],

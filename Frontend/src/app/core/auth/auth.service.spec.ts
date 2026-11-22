@@ -17,7 +17,6 @@ describe('AuthService', () => {
     email: 'ada@example.com',
     locale: 'fr',
     avatarVersion: null,
-    termsAccepted: true,
   };
 
   beforeEach(() => {
@@ -102,17 +101,5 @@ describe('AuthService', () => {
     expect(next).toBe('https://auth.example/oidc/session/end?client_id=plano');
     expect(service.user()).toBeNull();
     expect(service.status()).toBe('anonymous');
-  });
-
-  it("accepts Plano's terms and keeps the updated user", () => {
-    service.restoreSession().subscribe();
-    http.expectOne('/api/v1/auth/session').flush({ ...user, termsAccepted: false });
-
-    service.acceptTerms().subscribe();
-    const request = http.expectOne('/api/v1/users/me/terms');
-    expect(request.request.method).toBe('POST');
-    request.flush(user);
-
-    expect(service.user()?.termsAccepted).toBe(true);
   });
 });

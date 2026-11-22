@@ -17,7 +17,6 @@ describe('ProfileService', () => {
     email: 'ada@example.com',
     locale: 'fr',
     avatarVersion: null,
-    termsAccepted: true,
   };
 
   beforeEach(() => {

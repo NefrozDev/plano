@@ -23,7 +23,6 @@ describe('LanguageService', () => {
     email: 'ada@example.com',
     locale: 'fr',
     avatarVersion: null,
-    termsAccepted: true,
   };
 
   /** Signs Ada in the way a login response would, and lets the language follow. */

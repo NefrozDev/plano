@@ -6,7 +6,7 @@ import {
   signal,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { SYNAPSE_ACCOUNT_URL } from '../../core/auth/synapse-account';
+import { SYNAPSE_ACCOUNT_URL, SYNAPSE_TERMS_URL } from '../../core/auth/synapse-account';
 import { BROWSER_LOCATION } from '../../core/browser/browser-location';
 import { TranslocoPipe } from '@jsverse/transloco';
 import { LOCALES, type Locale } from '@plano/common';
@@ -49,6 +49,7 @@ export class SettingsComponent {
   private readonly location = inject(BROWSER_LOCATION);
   /** Name, username, e-mail, password and deletion live on the Synapse account. */
   readonly accountUrl = inject(SYNAPSE_ACCOUNT_URL);
+  readonly termsUrl = inject(SYNAPSE_TERMS_URL);
   private readonly profile = inject(ProfileService);
   private readonly resize = inject(AVATAR_RESIZER);
   readonly auth = inject(AuthService);

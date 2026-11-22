@@ -13,7 +13,7 @@ const LANGUAGES = [
 
 /** A translation key shown as such: a text the language file lacks (the identity domain is not one). */
 const RAW_KEY =
-  /\b(?!auth\.synapseengineering\.dev)(?:apiErrors|errors|titles|common|auth|dashboard|nav|settings|notifications|friends|participants|groups|terms|agenda|lists|objectives)\.[a-zA-Z_]+(?:\.[a-zA-Z_]+)*\b/;
+  /\b(?!auth\.synapseengineering\.dev)(?:apiErrors|errors|titles|common|auth|dashboard|nav|settings|notifications|friends|participants|groups|agenda|lists|objectives)\.[a-zA-Z_]+(?:\.[a-zA-Z_]+)*\b/;
 
 // Screens brought to a state by clicking a button find it by its French name: French covers them.
 const plainScreens = screens.filter((screen) => !screen.act);

@@ -3,10 +3,7 @@ import { CanActivateFn, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from './auth.service';
 
-/**
- * Signed in, and Plano's own terms accepted: someone coming from another
- * Synapse app accepted the account's terms only, so the welcome screen asks.
- */
+/** Signed in: the Synapse account's terms, accepted at sign-up, cover Plano. */
 export const authenticatedGuard: CanActivateFn = (_route, state) => {
   const auth = inject(AuthService);
   const router = inject(Router);
@@ -18,23 +15,9 @@ export const authenticatedGuard: CanActivateFn = (_route, state) => {
           queryParams: { returnUrl: state.url },
         });
       }
-      return user.termsAccepted
-        ? true
-        : router.createUrlTree(['/welcome'], {
-            queryParams: { returnUrl: state.url },
-          });
+      return true;
     }),
   );
-};
-
-/** Signed in, terms accepted or not: the welcome screen itself. */
-export const signedInGuard: CanActivateFn = () => {
-  const auth = inject(AuthService);
-  const router = inject(Router);
-
-  return auth
-    .restoreSession()
-    .pipe(map((user) => (user ? true : router.createUrlTree(['/login']))));
 };
 
 export const guestGuard: CanActivateFn = () => {

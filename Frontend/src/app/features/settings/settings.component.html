@@ -82,7 +82,7 @@
 
   <section aria-labelledby="legal-heading">
     <h2 id="legal-heading">{{ 'settings.legal.heading' | transloco }}</h2>
-    <a class="row-link" routerLink="/terms">{{ 'settings.legal.link' | transloco }} <span aria-hidden="true">›</span></a>
+    <a class="row-link" [href]="termsUrl" target="_blank" rel="noopener">{{ 'settings.legal.link' | transloco }} <span aria-hidden="true">›</span></a>
   </section>
 
   <section>

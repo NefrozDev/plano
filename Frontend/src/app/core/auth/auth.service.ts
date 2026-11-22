@@ -56,13 +56,6 @@ export class AuthService {
     return this.restoreRequest;
   }
 
-  /** Accepts Plano's own terms, asked once on the welcome screen. */
-  acceptTerms(): Observable<AuthUser> {
-    return this.http
-      .post<AuthUser>(`${this.apiBase}/users/me/terms`, null)
-      .pipe(tap((user) => this.setAuthenticated(user)));
-  }
-
   /**
    * Ends Plano's session and emits where to send the browser next: the
    * identity service, which signs out of every Synapse app.

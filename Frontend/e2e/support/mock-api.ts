@@ -29,8 +29,6 @@ import { notification } from '../../src/app/testing/notifications-fixtures';
 export interface MockOptions {
   /** Nobody signed in: the API answers 401 to the session. */
   signedOut?: boolean;
-  /** Signed in from another Synapse app, Plano's terms not accepted yet. */
-  termsPending?: boolean;
   /** A new account: no list, objective, event, group or friend. */
   empty?: boolean;
   /** The account's language; French by default. */
@@ -40,7 +38,7 @@ export interface MockOptions {
 /** "Today" of the seed data, which the tests' clock is set to. */
 export const TODAY = new Date('2026-10-15T10:30:00');
 
-const user = (termsAccepted: boolean, locale: Locale = 'fr'): AuthUser => ({
+const user = (locale: Locale = 'fr'): AuthUser => ({
   id: 'user-ada',
   firstName: 'Ada',
   lastName: 'Lovelace',
@@ -48,7 +46,6 @@ const user = (termsAccepted: boolean, locale: Locale = 'fr'): AuthUser => ({
   email: 'ada@example.com',
   locale,
   avatarVersion: null,
-  termsAccepted,
 });
 
 const groups: GroupDetails[] = [
@@ -222,15 +219,15 @@ export async function mockApi(
     if (path === '/auth/session') {
       return options.signedOut
         ? json({ statusCode: 401 }, 401)
-        : json(user(!options.termsPending, options.locale));
+        : json(user(options.locale));
     }
     // 204 tells EventSource to stop, rather than reconnect over and over.
     if (path === '/live/stream') return route.fulfill({ status: 204 });
     if (method !== 'GET')
-      return json(path.startsWith('/users/me') ? user(true, options.locale) : {});
+      return json(path.startsWith('/users/me') ? user(options.locale) : {});
 
     const routes: Record<string, unknown> = {
-      '/users/me': user(true, options.locale),
+      '/users/me': user(options.locale),
       '/settings/agenda': DEFAULT_AGENDA_USER_SETTINGS,
       '/settings/objectives': DEFAULT_OBJECTIVE_USER_SETTINGS,
       '/settings/lists': listSettings(),

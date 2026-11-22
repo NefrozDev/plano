@@ -40,7 +40,7 @@ test.describe('installable app', () => {
 
     await context.setOffline(true);
     // A public page: a signed-in one would leave for the (offline) sign-in endpoint.
-    const response = await page.goto('/terms');
+    const response = await page.goto('/login?signIn=none');
 
     expect(response?.fromServiceWorker()).toBe(true);
     await expect(page.locator('app-root')).not.toBeEmpty();

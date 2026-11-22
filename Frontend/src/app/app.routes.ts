@@ -1,5 +1,8 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { authenticatedGuard, guestGuard, signedInGuard } from './core/auth/auth.guard';
+import { authenticatedGuard, guestGuard } from './core/auth/auth.guard';
+import { SYNAPSE_TERMS_URL } from './core/auth/synapse-account';
+import { BROWSER_LOCATION } from './core/browser/browser-location';
 import { AppShellComponent } from './shared/ui/app-shell.component';
 
 export const routes: Routes = [
@@ -12,27 +15,22 @@ export const routes: Routes = [
       ),
     title: 'titles.login',
   },
-  {
-    // The first screen after a first sign-in: Plano's own terms.
-    path: 'welcome',
-    canActivate: [signedInGuard],
-    loadComponent: () =>
-      import('./features/auth/welcome/welcome.component').then(
-        (component) => component.WelcomeComponent,
-      ),
-    title: 'titles.welcome',
-  },
+  // Plano's own terms, once asked for there, gave way to the Synapse account's.
+  { path: 'welcome', redirectTo: '' },
   // Accounts, passwords and their recovery moved to the Synapse account.
   { path: 'register', redirectTo: 'login' },
   { path: 'forgot-password', redirectTo: 'login' },
   { path: 'reset-password', redirectTo: 'login' },
   {
+    // The terms of every Synapse app, Plano's included, live with the account.
     path: 'terms',
-    loadComponent: () =>
-      import('./features/legal/terms-page.component').then(
-        (component) => component.TermsPageComponent,
-      ),
-    title: 'titles.terms',
+    canActivate: [
+      () => {
+        inject(BROWSER_LOCATION).assign(inject(SYNAPSE_TERMS_URL));
+        return false;
+      },
+    ],
+    children: [],
   },
   // Former single-group page, still reached from older links.
   { path: 'group/setup', redirectTo: 'groups' },

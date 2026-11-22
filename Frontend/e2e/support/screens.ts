@@ -20,12 +20,6 @@ export const screens: Screen[] = [
     url: '/login?signIn=cancelled',
     mock: { signedOut: true },
   },
-  {
-    name: 'welcome, terms to accept',
-    url: '/welcome',
-    mock: { termsPending: true },
-  },
-  { name: 'terms', url: '/terms', mock: { signedOut: true } },
   { name: 'home', url: '/' },
   { name: 'home of a new account', url: '/', mock: { empty: true } },
   {

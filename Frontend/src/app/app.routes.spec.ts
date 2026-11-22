@@ -1,7 +1,10 @@
 import { Type, reflectComponentType } from '@angular/core';
-import { Route, Routes } from '@angular/router';
+import { TestBed } from '@angular/core/testing';
+import { Route, Router, Routes, provideRouter } from '@angular/router';
 import { routes } from './app.routes';
-import { authenticatedGuard, guestGuard, signedInGuard } from './core/auth/auth.guard';
+import { authenticatedGuard, guestGuard } from './core/auth/auth.guard';
+import { SYNAPSE_ACCOUNT_URL } from './core/auth/synapse-account';
+import { BROWSER_LOCATION } from './core/browser/browser-location';
 import { AppShellComponent } from './shared/ui/app-shell.component';
 
 /** Resolves a lazy loader the way the router does: a default export or the value itself. */
@@ -28,7 +31,7 @@ describe('app routes', () => {
   it('lazy-loads a real component for every routed screen', async () => {
     const lazy = (await flatten(routes)).filter(({ route }) => route.loadComponent);
 
-    // Login, welcome, group setup, dashboard, lists and the agenda/objectives screens.
+    // Login, group setup, dashboard, lists and the agenda/objectives screens.
     expect(lazy.length).toBeGreaterThan(10);
     for (const { path, route } of lazy) {
       const component = await load<Type<unknown>>(route.loadComponent as () => unknown);
@@ -36,17 +39,16 @@ describe('app routes', () => {
     }
   });
 
-  it('keeps sign-in for guests, the welcome screen for any signed-in user, the rest for users who accepted the terms', () => {
+  it('keeps sign-in for guests and the rest for signed-in users', () => {
     const guardsOf = (path: string) => routes.find((route) => route.path === path)?.canActivate;
 
     expect(guardsOf('login')).toEqual([guestGuard]);
-    expect(guardsOf('welcome')).toEqual([signedInGuard]);
+    // Plano's own terms screen is gone: the Synapse account's terms cover it.
+    expect(routes.find((route) => route.path === 'welcome')?.redirectTo).toBe('');
     // Accounts and their recovery moved to the Synapse account: old links land on the sign-in.
     for (const path of ['register', 'forgot-password', 'reset-password']) {
       expect(routes.find((route) => route.path === path)?.redirectTo, path).toBe('login');
     }
-    // The terms are read before signing up and from the settings.
-    expect(guardsOf('terms')).toBeUndefined();
     for (const path of ['agenda', 'objectives']) {
       expect(guardsOf(path), path).toEqual([authenticatedGuard]);
     }
@@ -63,6 +65,23 @@ describe('app routes', () => {
     for (const path of ['settings', 'social', 'groups', 'groups/:groupId']) {
       expect(routes.some((route) => route.path === path), path).toBe(false);
     }
+  });
+
+  it("sends /terms to the Synapse account's terms, shared by every app, and stays put", async () => {
+    const assign = vi.fn();
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(routes.filter((route) => route.path === 'terms' || route.path === '')),
+        { provide: BROWSER_LOCATION, useValue: { assign } },
+        { provide: SYNAPSE_ACCOUNT_URL, useValue: 'https://auth.example/account' },
+      ],
+    });
+
+    const navigated = await TestBed.inject(Router).navigateByUrl('/terms');
+
+    expect(navigated).toBe(false);
+    expect(assign).toHaveBeenCalledTimes(1);
+    expect(assign).toHaveBeenCalledWith('https://auth.example/terms');
   });
 
   it('keeps the catch-all redirect last so the shell does not swallow feature routes', () => {

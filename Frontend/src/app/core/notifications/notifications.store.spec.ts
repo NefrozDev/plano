@@ -19,7 +19,6 @@ const user: AuthUser = {
   email: 'ada@example.com',
   locale: 'fr',
   avatarVersion: null,
-  termsAccepted: true,
 };
 
 describe('NotificationsStore', () => {

@@ -1,8 +1,8 @@
 import { expect, test } from '@playwright/test';
 import { openScreen, screens } from './support/screens';
 
-// Screens outside the signed-in shell: sign-in, welcome and terms.
-const OUTSIDE_SHELL = /^(sign-in|welcome|terms)\b/;
+// Screens outside the signed-in shell: the sign-in.
+const OUTSIDE_SHELL = /^sign-in\b/;
 
 test.describe('on a computer, every signed-in screen keeps the side bar beside it', () => {
   test.use({ viewport: { width: 1280, height: 800 }, reducedMotion: 'reduce' });

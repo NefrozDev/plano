@@ -31,7 +31,6 @@ describe('SettingsComponent', () => {
     email: 'ada@example.com',
     locale: 'fr',
     avatarVersion: null,
-    termsAccepted: true,
   };
 
   /** A real 400×200 PNG, so the cropper can decode it. */
@@ -129,7 +128,7 @@ describe('SettingsComponent', () => {
 
   });
 
-  it('shows the profile, every language under its own name, and the terms link', () => {
+  it('shows the profile, every language under its own name, and the shared terms in a new tab', () => {
     expect(element.querySelector('h1')?.textContent).toBe('Paramètres');
     expect(element.querySelector('.identity')?.textContent).toContain('Ada Lovelace');
     expect(element.querySelector('.identity')?.textContent).toContain('@ada');
@@ -149,8 +148,10 @@ describe('SettingsComponent', () => {
     expect(languages[0].querySelector('input')?.checked).toBe(true);
     const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('.row-link'));
     expect(links.map((link) => [link.getAttribute('href'), link.textContent?.replace('›', '').trim()])).toEqual([
-      ['/terms', 'Conditions d’utilisation et confidentialité'],
+      ['https://auth.example/terms', 'Conditions d’utilisation et confidentialité'],
     ]);
+    expect(links[0].target).toBe('_blank');
+    expect(links[0].rel).toBe('noopener');
     // Friends and groups moved to the Social tab: nothing of them here, and no request for them.
     expect(element.querySelector('app-friends-panel')).toBeNull();
     expect(element.querySelector('a[href="/groups"]')).toBeNull();

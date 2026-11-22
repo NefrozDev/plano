@@ -20,7 +20,6 @@ describe('LiveUpdatesService', () => {
     email: 'ada@example.com',
     locale: 'fr',
     avatarVersion: null,
-    termsAccepted: true,
   };
 
   function signIn(): void {
