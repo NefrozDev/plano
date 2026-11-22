@@ -1,6 +1,6 @@
 import { Routes } from '@angular/router';
 import { authenticatedGuard, guestGuard, signedInGuard } from './core/auth/auth.guard';
-import { MobileShellLayoutComponent } from './shared/ui/mobile-shell-layout.component';
+import { AppShellComponent } from './shared/ui/app-shell.component';
 
 export const routes: Routes = [
   {
@@ -73,7 +73,7 @@ export const routes: Routes = [
   {
     // Top-level screens without their own route file share the phone-frame shell.
     path: '',
-    component: MobileShellLayoutComponent,
+    component: AppShellComponent,
     canActivate: [authenticatedGuard],
     children: [
       {

@@ -2,7 +2,7 @@ import { Type, reflectComponentType } from '@angular/core';
 import { Route, Routes } from '@angular/router';
 import { routes } from './app.routes';
 import { authenticatedGuard, guestGuard, signedInGuard } from './core/auth/auth.guard';
-import { MobileShellLayoutComponent } from './shared/ui/mobile-shell-layout.component';
+import { AppShellComponent } from './shared/ui/app-shell.component';
 
 /** Resolves a lazy loader the way the router does: a default export or the value itself. */
 async function load<T>(loader: () => unknown): Promise<T> {
@@ -54,12 +54,12 @@ describe('app routes', () => {
     expect(routes.find((route) => route.path === 'group/setup')?.redirectTo).toBe('groups');
   });
 
-  it('renders the dashboard, lists and settings inside the shared, guarded phone shell', () => {
-    const shell = routes.find((route) => route.component === MobileShellLayoutComponent);
+  it('renders the dashboard, lists and settings inside the shared, guarded shell', () => {
+    const shell = routes.find((route) => route.component === AppShellComponent);
 
     expect(shell?.canActivate).toEqual([authenticatedGuard]);
     expect(shell?.children?.map((child) => child.path)).toEqual(['', 'lists', 'lists/:listId', 'social', 'settings']);
-    // A top-level route would win over the shell child and drop the frame on desktop.
+    // A top-level route would win over the shell child and lose the side bar on a computer.
     for (const path of ['settings', 'social']) {
       expect(routes.some((route) => route.path === path), path).toBe(false);
     }
@@ -68,7 +68,7 @@ describe('app routes', () => {
   it('keeps the catch-all redirect last so the shell does not swallow feature routes', () => {
     expect(routes[routes.length - 1]).toEqual({ path: '**', redirectTo: '' });
     expect(routes.findIndex((route) => route.path === 'agenda')).toBeLessThan(
-      routes.findIndex((route) => route.component === MobileShellLayoutComponent),
+      routes.findIndex((route) => route.component === AppShellComponent),
     );
   });
 });

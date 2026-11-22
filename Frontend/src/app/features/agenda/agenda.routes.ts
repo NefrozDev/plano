@@ -1,12 +1,12 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { MobileShellLayoutComponent } from '../../shared/ui/mobile-shell-layout.component';
+import { AppShellComponent } from '../../shared/ui/app-shell.component';
 import { AgendaStore } from './agenda.store';
 
 export const AGENDA_ROUTES: Routes = [
   {
     path: '',
-    component: MobileShellLayoutComponent,
+    component: AppShellComponent,
     // Screens read events at once (an edit form fills itself from its event): load them first.
     resolve: { events: () => inject(AgendaStore).enter() },
     children: [

@@ -12,3 +12,13 @@
   left: 1rem;
   pointer-events: none;
 }
+
+/* No tab bar on a computer: in the bottom right corner, clear of the side bar (styles.scss, --desktop). */
+@media (min-width: 900px) {
+  .notification-toast {
+    bottom: 1.5rem;
+    left: auto;
+    width: min(24rem, calc(100% - 18rem));
+    right: 1.5rem;
+  }
+}

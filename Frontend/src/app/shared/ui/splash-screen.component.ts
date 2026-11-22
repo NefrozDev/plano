@@ -79,12 +79,6 @@ export const SPLASH_EXIT_MS = 320;
         linear-gradient(145deg, var(--color-surface) 0%, var(--color-background) 72%);
     }
 
-    /* Same frame and place as the app's phone shell, so only the content seems to fade. */
-    @media (min-width: 700px) {
-      :host { padding: 2rem; place-items: center; background: var(--color-surface); }
-      .screen { width: var(--phone-width); height: var(--phone-height); border: var(--phone-bezel); border-radius: var(--phone-radius); box-shadow: var(--shadow-page); }
-    }
-
     .glow { position: absolute; width: 26rem; height: 26rem; border-radius: 50%; filter: blur(4rem); opacity: .22; pointer-events: none; }
     .glow--blue { top: -9rem; right: -10rem; background: var(--palette-blue); animation: drift 6s ease-in-out infinite alternate; }
     .glow--violet { bottom: -11rem; left: -10rem; background: #6B2DEB; opacity: .14; animation: drift 7s ease-in-out infinite alternate-reverse; }

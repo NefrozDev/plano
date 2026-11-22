@@ -27,7 +27,8 @@ export function provideObjectiveContext(id: string): Provider {
 
 /** Signs in the person the fixtures call `ME`. */
 export function provideSignedIn(): Provider {
-  return { provide: AuthService, useValue: { user: signal({ id: ME }) } };
+  // Named, as the shell's side bar draws their avatar.
+  return { provide: AuthService, useValue: { user: signal({ id: ME, firstName: 'Ada', lastName: 'Lovelace', username: 'ada', avatarVersion: null }) } };
 }
 
 export function objectivesHttp(): HttpTestingController {

@@ -27,7 +27,7 @@ export default defineConfig({
     {
       name: 'desktop',
       use: { ...devices['Desktop Chrome'] },
-      testMatch: /(axe|keyboard|pwa)\.spec\.ts/,
+      testMatch: /(axe|keyboard|pwa|desktop)\.spec\.ts/,
     },
     { name: 'mobile', use: { ...devices['Pixel 7'] }, testMatch: /(axe|layout|languages)\.spec\.ts/ },
   ],

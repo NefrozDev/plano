@@ -85,7 +85,7 @@ Keep these root commands working when package scripts change.
 
 ## Frontend layout
 
-- On wide screens the app is drawn inside a phone frame by `MobileShellLayoutComponent`. Every signed-in screen must be routed as a child of a shell route (`app.routes.ts`, `agenda.routes.ts`, `objectives.routes.ts`) or wrap itself in `app-auth-shell` (groups pages); a top-level route stretches across the whole window. `app.routes.spec.ts` pins the shell's children.
+- `AppShellComponent` (`shared/ui/app-shell.component.ts`) holds every signed-in screen. On a phone the screen fills the window and draws its own `app-bottom-nav`; from 900px wide (the desktop breakpoint, `--desktop` in `styles.scss`: media queries cannot read variables, so each rule repeats `(min-width: 900px)`) the shell shows `app-side-nav` on the left, the tab bar hides, and the screen sits in a centred column. A screen sets its column with `--screen-width` on its `:host` (default 46rem for forms and detail pages; the home page, lists, objectives and agenda overviews are wider and lay their cards out in columns there). Both bars take their items from `main-nav.ts`, and the side bar marks the section from the URL (`sectionOf()`). A floating button sits in the column's corner on a computer, not above a tab bar. Every signed-in screen must be routed as a child of a shell route (`app.routes.ts`, `agenda.routes.ts`, `objectives.routes.ts`) or wrap itself in `app-auth-shell` (groups pages, which have no side bar yet); a top-level route loses the side bar. `app.routes.spec.ts` pins the shell's children and `e2e/desktop.spec.ts` checks the side bar on every shell screen.
 
 - Every face goes through `app-user-avatar` (or `app-avatar-stack`, which uses it): the picture when there is one, initials otherwise or if it fails to load. Never draw initials by hand, and have the API send `avatarVersion` with any person it names, or their picture will not show.
 
@@ -93,7 +93,7 @@ Keep these root commands working when package scripts change.
 
 - Everything about people lives in the Social tab (`/social`, fifth tab of `app-bottom-nav`): friends (`FriendsPanelComponent`) and, under `?tab=groups`, the user's groups (`SocialGroupsComponent`). Friend notifications lead there, and the group pages (`/groups`, `/groups/:groupId`) go back to `/social?tab=groups`. The settings keep the profile, language, legal texts and sign-out: never put friends, groups or invitations there.
 
-- Every launch opens on `SplashScreenComponent` (in `AppComponent`): 2 seconds or any tap, click or key, while the requested screen loads underneath. On wide windows it draws itself in the phone frame through the `--phone-*` variables in `styles.scss`, shared with `MobileShellLayoutComponent`: change the frame there, not in one of them.
+- Every launch opens on `SplashScreenComponent` (in `AppComponent`): 2 seconds or any tap, click or key, while the requested screen loads underneath. It covers the whole window, on a phone and on a computer.
 
 - iOS Safari zooms in on any focused field under 16px and stays zoomed. `provideInputFocusZoomFix()` (`core/browser/input-focus-zoom.ts`) adds `maximum-scale=1` to the viewport on iOS only: iOS still allows pinch-zoom with it, Android would not and does not zoom on focus. Keep it when touching `index.html`'s viewport, or fields under 16px zoom again.
 

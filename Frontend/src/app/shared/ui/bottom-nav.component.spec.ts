@@ -4,6 +4,7 @@ import type { NotificationsResponse } from '@plano/common';
 import { NotificationsStore } from '../../core/notifications/notifications.store';
 import { ObjectivesStore } from '../../features/objectives/objectives.store';
 import { providePlanoTesting } from '../../testing/plano-testing';
+import { page } from 'vitest/browser';
 import { BottomNavComponent } from './bottom-nav.component';
 
 describe('BottomNavComponent', () => {
@@ -70,6 +71,18 @@ describe('BottomNavComponent', () => {
     expect(tab('/lists').getAttribute('aria-label')).toBe('Listes, 2 nouveauté(s)');
     expect(tab('/objectives').getAttribute('aria-label')).toBe('Objectifs, 3 nouveauté(s)');
     expect(tab('/').getAttribute('aria-label')).toBeNull();
+  });
+
+  it('gives way to the side bar from the desktop breakpoint on', async () => {
+    const { innerWidth, innerHeight } = window;
+    try {
+      await page.viewport(899, 800);
+      expect(getComputedStyle(element).display).not.toBe('none');
+      await page.viewport(900, 800);
+      expect(getComputedStyle(element).display).toBe('none');
+    } finally {
+      await page.viewport(innerWidth, innerHeight);
+    }
   });
 
   it('hides objective counts when their notifications are turned off on this device', async () => {

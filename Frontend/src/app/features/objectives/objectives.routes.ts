@@ -1,10 +1,10 @@
 import { Routes } from '@angular/router';
-import { MobileShellLayoutComponent } from '../../shared/ui/mobile-shell-layout.component';
+import { AppShellComponent } from '../../shared/ui/app-shell.component';
 
 export const OBJECTIVES_ROUTES: Routes = [
   {
     path: '',
-    component: MobileShellLayoutComponent,
+    component: AppShellComponent,
     children: [
       {
         path: '',

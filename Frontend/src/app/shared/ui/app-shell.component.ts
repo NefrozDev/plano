@@ -1,24 +1,46 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
+import { sectionOf } from './main-nav';
+import { SideNavComponent } from './side-nav.component';
 
-/** Phone-frame shell for feature areas whose screens are routed children (objectives, agenda). */
+/**
+ * Shell of every signed-in screen (routed children of `app.routes.ts`, `agenda.routes.ts`,
+ * `objectives.routes.ts`). On a phone the screen fills the window and draws its own tab
+ * bar; from the desktop breakpoint on, a side bar stays on the left and the screen sits
+ * in a column beside it, as wide as the screen asks (`--screen-width`, styles.scss).
+ */
 @Component({
-  selector: 'app-mobile-shell-layout',
-  imports: [RouterOutlet],
+  selector: 'app-shell',
+  imports: [RouterOutlet, SideNavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="app-canvas">
-      <main class="mobile-shell"><router-outlet /></main>
+    <div class="shell">
+      <app-side-nav [active]="section()" [settingsOpen]="settingsOpen()" />
+      <main class="shell-screen"><router-outlet /></main>
     </div>
   `,
   styles: `
     :host { display: block; }
-    .app-canvas { min-height: 100dvh; background: var(--color-surface); }
-    .mobile-shell { position: relative; display: flex; width: 100%; height: 100dvh; min-height: 0; flex-direction: column; overflow: hidden; background: #fff; }
-    @media (min-width: 700px) {
-      .app-canvas { display: grid; padding: 2rem; place-items: center; }
-      .mobile-shell { width: var(--phone-width); height: var(--phone-height); border: var(--phone-bezel); border-radius: var(--phone-radius); box-shadow: var(--shadow-page); }
+    .shell { min-height: 100dvh; background: var(--color-surface); }
+    .shell-screen { position: relative; display: flex; width: 100%; height: 100dvh; min-height: 0; flex-direction: column; overflow: hidden; background: #fff; }
+    @media (min-width: 900px) {
+      .shell { display: grid; grid-template-columns: 15rem minmax(0, 1fr); }
+      .shell-screen { background: transparent; }
     }
   `,
 })
-export class MobileShellLayoutComponent {}
+export class AppShellComponent {
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+      map((event) => event.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+
+  readonly section = computed(() => sectionOf(this.url()));
+  readonly settingsOpen = computed(() => /^\/settings(?:[/?#]|$)/.test(this.url()));
+}
