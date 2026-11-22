@@ -354,3 +354,15 @@ app-notifications-bell {
   border-radius: inherit;
   background: var(--color-primary);
 }
+/*
+ * Computer (styles.scss, --desktop): the week across the top, lists and objectives side
+ * by side. The side bar already shows the logo.
+ */
+@media (min-width: 900px) {
+  :host { --screen-width: 72rem; }
+  .topbar { padding-inline: 2rem; }
+  .brand-mark { display: none; }
+  .welcome { margin-left: 0; }
+  .screen-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1.75rem; align-content: start; padding: 0.5rem 2rem 2rem; }
+  .agenda-section { grid-column: 1 / -1; }
+}
