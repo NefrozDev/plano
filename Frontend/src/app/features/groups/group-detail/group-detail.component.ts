@@ -26,7 +26,7 @@ import { ConfirmService } from '../../../shared/ui/confirm.service';
 import { UserAvatarComponent } from '../../../shared/ui/user-avatar.component';
 import { ModalDialogComponent } from '../../../shared/ui/modal-dialog.component';
 import { ToastComponent } from '../../../shared/ui/toast.component';
-import { AuthShellComponent } from '../../auth/auth-shell/auth-shell.component';
+import { PageHeaderComponent } from '../../../shared/ui/page-header.component';
 
 type GroupDialog = 'rename' | 'danger';
 
@@ -37,7 +37,7 @@ type GroupDialog = 'rename' | 'danger';
     CountPipe,
     TranslocoPipe,
     UserAvatarComponent,
-    AuthShellComponent,
+    PageHeaderComponent,
     ModalDialogComponent,
     ReactiveFormsModule,
     RouterLink,

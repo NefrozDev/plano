@@ -346,18 +346,16 @@ describe('GroupDetailComponent', () => {
     expect(fixture.componentInstance.isOwner()).toBe(true);
   });
 
-  it('goes back to the groups from the back bubble', () => {
-    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+  it('goes back to the groups from the header, titled with the group', () => {
     const fixture = TestBed.createComponent(GroupDetailComponent);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
-    const back = element.querySelector('.back-bubble') as HTMLButtonElement;
+    const back = element.querySelector<HTMLAnchorElement>('app-page-header a.nav-link')!;
 
     expect(back.getAttribute('aria-label')).toBe('Retour à mes groupes');
-
-    back.click();
-    expect(navigate).toHaveBeenCalledTimes(1);
-    expect(navigate).toHaveBeenCalledWith(['/social'], { queryParams: { tab: 'groups' } });
+    expect(back.getAttribute('href')).toBe('/social?tab=groups');
+    expect(element.querySelectorAll('h1')).toHaveLength(1);
+    expect(element.querySelector('h1')?.textContent).toBe(group.name);
   });
   describe('management modals', () => {
     function renderGroup(role: 'owner' | 'member') {
@@ -427,8 +425,11 @@ describe('GroupDetailComponent', () => {
       expect(component.dialog()).toBeNull();
       expect(element.querySelector('app-toast .toast')?.textContent).toContain('Nom modifié.');
       expect(element.querySelector('.success-message')).toBeNull();
-      // Projected into the frame's sticky overlay strip, outside the page flow.
-      expect(element.querySelector('.overlay-anchor app-toast')).not.toBeNull();
+      // Over the screen, outside the scrolling content: it stays in view wherever the page is scrolled.
+      const toast = element.querySelector('app-toast')!;
+      expect(toast.parentElement).toBe(element);
+      expect(element.querySelector('.screen-content app-toast')).toBeNull();
+      expect(getComputedStyle(element).position).toBe('relative');
 
       (element.querySelector('app-toast .toast') as HTMLButtonElement).click();
       expect(component.actionMessage()).toBe('');

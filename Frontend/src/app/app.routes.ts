@@ -37,24 +37,6 @@ export const routes: Routes = [
   // Former single-group page, still reached from older links.
   { path: 'group/setup', redirectTo: 'groups' },
   {
-    path: 'groups',
-    canActivate: [authenticatedGuard],
-    loadComponent: () =>
-      import('./features/groups/groups-overview/groups-overview.component').then(
-        (component) => component.GroupsOverviewComponent,
-      ),
-    title: 'titles.groups',
-  },
-  {
-    path: 'groups/:groupId',
-    canActivate: [authenticatedGuard],
-    loadComponent: () =>
-      import('./features/groups/group-detail/group-detail.component').then(
-        (component) => component.GroupDetailComponent,
-      ),
-    title: 'titles.group',
-  },
-  {
     path: 'agenda',
     canActivate: [authenticatedGuard],
     loadChildren: () =>
@@ -108,6 +90,22 @@ export const routes: Routes = [
             (component) => component.SocialComponent,
           ),
         title: 'titles.social',
+      },
+      {
+        path: 'groups',
+        loadComponent: () =>
+          import('./features/groups/groups-overview/groups-overview.component').then(
+            (component) => component.GroupsOverviewComponent,
+          ),
+        title: 'titles.groups',
+      },
+      {
+        path: 'groups/:groupId',
+        loadComponent: () =>
+          import('./features/groups/group-detail/group-detail.component').then(
+            (component) => component.GroupDetailComponent,
+          ),
+        title: 'titles.group',
       },
       {
         path: 'settings',

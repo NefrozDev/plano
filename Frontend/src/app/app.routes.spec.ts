@@ -47,7 +47,7 @@ describe('app routes', () => {
     }
     // The terms are read before signing up and from the settings.
     expect(guardsOf('terms')).toBeUndefined();
-    for (const path of ['groups', 'groups/:groupId', 'agenda', 'objectives']) {
+    for (const path of ['agenda', 'objectives']) {
       expect(guardsOf(path), path).toEqual([authenticatedGuard]);
     }
     // The former single-group page now lands on the groups overview.
@@ -58,9 +58,9 @@ describe('app routes', () => {
     const shell = routes.find((route) => route.component === AppShellComponent);
 
     expect(shell?.canActivate).toEqual([authenticatedGuard]);
-    expect(shell?.children?.map((child) => child.path)).toEqual(['', 'lists', 'lists/:listId', 'social', 'settings']);
+    expect(shell?.children?.map((child) => child.path)).toEqual(['', 'lists', 'lists/:listId', 'social', 'groups', 'groups/:groupId', 'settings']);
     // A top-level route would win over the shell child and lose the side bar on a computer.
-    for (const path of ['settings', 'social']) {
+    for (const path of ['settings', 'social', 'groups', 'groups/:groupId']) {
       expect(routes.some((route) => route.path === path), path).toBe(false);
     }
   });

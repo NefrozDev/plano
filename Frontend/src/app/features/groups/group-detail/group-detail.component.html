@@ -1,4 +1,11 @@
-<app-auth-shell [compact]="true" [backLabel]="'groups.backToGroups' | transloco" (back)="back()">
+<app-page-header
+  [heading]="group()?.name ?? ('titles.group' | transloco)"
+  [showHeading]="false"
+  backLink="/social"
+  [backQueryParams]="{ tab: 'groups' }"
+  [backLabel]="'groups.backToGroups' | transloco"
+/>
+<div class="screen-content">
   <section class="groups-page" aria-labelledby="groups-title">
     @if (loading()) {
       <div class="loading-card" role="status">
@@ -239,10 +246,6 @@
       <a class="back-button" routerLink="/social" [queryParams]="{ tab: 'groups' }">{{ 'groups.seeGroups' | transloco }}</a>
     }
   </section>
+</div>
 
-  <app-toast
-    shell-overlay
-    [message]="actionMessage()"
-    (dismissed)="actionMessage.set('')"
-  />
-</app-auth-shell>
+<app-toast [message]="actionMessage()" (dismissed)="actionMessage.set('')" />

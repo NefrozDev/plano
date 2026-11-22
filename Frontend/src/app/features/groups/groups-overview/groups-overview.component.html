@@ -1,8 +1,11 @@
-<app-auth-shell
-  [compact]="true"
+<app-page-header
+  [heading]="'titles.groups' | transloco"
+  [showHeading]="false"
+  backLink="/social"
+  [backQueryParams]="{ tab: 'groups' }"
   [backLabel]="'groups.backToSocial' | transloco"
-  (back)="skip()"
->
+/>
+<div class="screen-content">
   <section class="groups-page" aria-labelledby="groups-title">
     @if (loading()) {
       <div class="loading-card" role="status">
@@ -181,4 +184,4 @@
       }
     }
   </section>
-</app-auth-shell>
+</div>

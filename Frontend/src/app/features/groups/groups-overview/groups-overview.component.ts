@@ -19,7 +19,7 @@ import { httpErrorMessage } from '../../../core/http/http-error-message';
 import { CountPipe, t } from '../../../core/i18n/translate';
 import { GroupDetails } from '../../../core/groups/group.models';
 import { GroupsService } from '../../../core/groups/groups.service';
-import { AuthShellComponent } from '../../auth/auth-shell/auth-shell.component';
+import { PageHeaderComponent } from '../../../shared/ui/page-header.component';
 
 type SetupMode = 'choice' | 'create' | 'join';
 
@@ -29,7 +29,7 @@ type SetupMode = 'choice' | 'create' | 'join';
  */
 @Component({
   selector: 'app-groups-overview',
-  imports: [AuthShellComponent, CountPipe, ReactiveFormsModule, RouterLink, TranslocoPipe],
+  imports: [PageHeaderComponent, CountPipe, ReactiveFormsModule, RouterLink, TranslocoPipe],
   templateUrl: './groups-overview.component.html',
   styleUrls: ['../groups.scss', './groups-overview.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,

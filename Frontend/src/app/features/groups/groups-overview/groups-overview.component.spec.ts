@@ -72,15 +72,14 @@ describe('GroupsOverviewComponent', () => {
     expect(links.map((link) => link.querySelector('small')?.textContent)).toEqual(['1 membre', '2 membres']);
     expect(links.map((link) => link.querySelector('.role-pill')?.textContent)).toEqual(['Propriétaire', 'Membre']);
     expect(element.querySelectorAll('.setup-card').length).toBe(2);
-    // With groups, the way out is the back bubble, not the onboarding skip.
-    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
-    const bubble = element.querySelector('.back-bubble') as HTMLButtonElement;
-    expect(bubble.getAttribute('aria-label')).toBe('Retour à l’onglet Social');
+    // With groups, the way out is the header's back link to where they are listed, not the onboarding skip.
+    const back = element.querySelector<HTMLAnchorElement>('app-page-header a.nav-link')!;
+    expect(back.getAttribute('aria-label')).toBe('Retour à l’onglet Social');
+    expect(back.getAttribute('href')).toBe('/social?tab=groups');
     expect(element.querySelector('.back-button')).toBeNull();
-
-    bubble.click();
-    // Back to where the groups are listed.
-    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/social'], { queryParams: { tab: 'groups' } });
+    // One page title for the screen, read by screen readers; the card heading shows it.
+    expect(element.querySelector('h1')?.textContent).toBe('Mes groupes');
+    expect(element.querySelector('h1')?.classList).toContain('visually-hidden');
   });
 
   it('works as the onboarding step without any group', () => {
@@ -90,7 +89,7 @@ describe('GroupsOverviewComponent', () => {
     expect(element.querySelector('h2')?.textContent).toBe('Configurez votre groupe');
     expect(element.querySelector('.group-list')).toBeNull();
     // Reached from the Social tab: there is always a way back to it.
-    expect(element.querySelector('.back-bubble')?.getAttribute('aria-label')).toBe('Retour à l’onglet Social');
+    expect(element.querySelector('app-page-header a.nav-link')?.getAttribute('href')).toBe('/social?tab=groups');
 
     (element.querySelector('.back-button') as HTMLButtonElement).click();
     expect(navigate).toHaveBeenCalledExactlyOnceWith(['/social'], { queryParams: { tab: 'groups' } });
