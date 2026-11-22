@@ -174,7 +174,6 @@ async function insertUser(
     normalizedUsername: username,
     email: `${username}@example.com`,
     normalizedEmail: `${username}@example.com`,
-    termsAcceptedAt: new Date(),
   });
   return id;
 }

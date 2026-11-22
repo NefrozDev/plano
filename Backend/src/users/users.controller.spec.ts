@@ -11,7 +11,6 @@ describe('UsersController', () => {
   beforeEach(() => {
     users = {
       updateProfile: vi.fn().mockResolvedValue('profile'),
-      acceptTerms: vi.fn().mockResolvedValue('accepted'),
       setAvatar: vi.fn().mockResolvedValue('set'),
       removeAvatar: vi.fn().mockResolvedValue('removed'),
       findAvatar: vi
@@ -34,14 +33,6 @@ describe('UsersController', () => {
     expect(users.setAvatar).toHaveBeenCalledWith('user-1', file);
     expect(users.removeAvatar).toHaveBeenCalledWith('user-1');
     expect(users.findAvatar).not.toHaveBeenCalled();
-  });
-
-  it("records the acceptance of Plano's terms for the signed-in user", async () => {
-    await expect(controller.acceptTerms('user-1')).resolves.toBe('accepted');
-
-    expect(users.acceptTerms).toHaveBeenCalledTimes(1);
-    expect(users.acceptTerms).toHaveBeenCalledWith('user-1');
-    expect(users.updateProfile).not.toHaveBeenCalled();
   });
 
   it('serves a picture with its type, long caching and no sniffing', async () => {

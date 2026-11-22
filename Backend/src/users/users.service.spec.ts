@@ -39,7 +39,6 @@ describe('UsersService', () => {
       normalizedUsername: 'ada',
       email: 'ada@example.com',
       normalizedEmail: 'ada@example.com',
-      termsAcceptedAt: new Date(),
     });
   });
 
@@ -67,28 +66,6 @@ describe('UsersService', () => {
     await expect(users.updateProfile(userId, {})).resolves.toEqual(
       expect.objectContaining({ locale: 'it' }),
     );
-  });
-
-  it("records Plano's terms once, keeping the first acceptance", async () => {
-    await dataSource.manager.update(
-      User,
-      { id: userId },
-      { termsAcceptedAt: null },
-    );
-    await expect(users.acceptTerms(userId)).resolves.toEqual(
-      expect.objectContaining({ id: userId, termsAccepted: true }),
-    );
-    const first = await dataSource.manager.findOneByOrFail(User, {
-      id: userId,
-    });
-    expect(first.termsAcceptedAt).toBeInstanceOf(Date);
-
-    await users.acceptTerms(userId);
-
-    const again = await dataSource.manager.findOneByOrFail(User, {
-      id: userId,
-    });
-    expect(again.termsAcceptedAt).toEqual(first.termsAcceptedAt);
   });
 
   it('refuses a username change: it belongs to the Synapse account', async () => {

@@ -5,9 +5,7 @@ import {
   Get,
   Param,
   ParseUUIDPipe,
-  HttpCode,
   Patch,
-  Post,
   Put,
   Res,
   StreamableFile,
@@ -36,13 +34,6 @@ export class UsersController {
     @Body() details: UpdateProfileDto,
   ): Promise<AuthUser> {
     return this.users.updateProfile(userId, details);
-  }
-
-  /** Plano's own terms, accepted on its first screen after signing in. */
-  @Post('me/terms')
-  @HttpCode(200)
-  acceptTerms(@CurrentUser('id') userId: string): Promise<AuthUser> {
-    return this.users.acceptTerms(userId);
   }
 
   /**

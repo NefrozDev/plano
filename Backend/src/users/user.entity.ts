@@ -36,10 +36,6 @@ export class User {
   @Column({ type: 'varchar', length: 254, select: false })
   normalizedEmail!: string;
 
-  /** When Plano's own terms were accepted; null until the first screen asks. */
-  @Column({ type: 'timestamptz', nullable: true })
-  termsAcceptedAt!: Date | null;
-
   @CreateDateColumn({ type: 'timestamptz' })
   createdAt!: Date;
 

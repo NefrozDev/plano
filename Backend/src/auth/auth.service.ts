@@ -27,7 +27,7 @@ function supportedLocale(locale: string | null): User['locale'] {
  * Plano's own sessions, opened once the Synapse identity service has signed
  * someone in. The account lives there; Plano keeps a copy of the name, the
  * username and the e-mail address, refreshed at each sign-in, and the rest
- * (language, picture, acceptance of Plano's terms) as its own.
+ * (language, picture) as its own. The account's terms cover Plano.
  */
 @Injectable()
 export class AuthService {
@@ -76,8 +76,6 @@ export class AuthService {
                 id: claims.sub,
                 ...identity,
                 locale: supportedLocale(claims.locale),
-                // Plano's own terms are accepted on Plano's first screen.
-                termsAcceptedAt: null,
               }),
         );
         await manager.save(

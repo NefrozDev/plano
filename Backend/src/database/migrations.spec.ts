@@ -54,18 +54,66 @@ describe('migrations', () => {
          'ada@example.com', 'scrypt$hash', '2026-10-01T08:00:00Z')`,
     );
     await before.destroy();
+    // Up to the switch only: a later migration drops the dates altogether.
+    const through = new DataSource({
+      type: 'postgres',
+      url: database.url,
+      migrations: MIGRATIONS.slice(0, signInWithSynapse + 1),
+    });
+    await through.initialize();
     const termsDate = async () =>
       (
-        await dataSource.query<{ at: string }[]>(
+        await through.query<{ at: string }[]>(
           `SELECT to_char("termsAcceptedAt" AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS') AS at FROM users WHERE id = 'u1'`,
         )
       )[0].at;
 
-    await dataSource.runMigrations();
+    await through.runMigrations();
     expect(await termsDate()).toBe('2026-10-01T08:00:00');
 
-    await dataSource.undoLastMigration();
+    await through.undoLastMigration();
     expect(await termsDate()).toBe('2026-10-01T08:00:00');
+    await through.destroy();
+  });
+
+  it('drop the terms acceptance dates, which the Synapse account now records, and keep the users', async () => {
+    const dropTerms = MIGRATIONS.findIndex(
+      (migration) => migration.name === 'DropTermsAcceptance1795340000000',
+    );
+    const before = new DataSource({
+      type: 'postgres',
+      url: database.url,
+      migrations: MIGRATIONS.slice(0, dropTerms),
+    });
+    await before.initialize();
+    await before.runMigrations();
+    await before.query(
+      `INSERT INTO users (id, "firstName", "lastName", username, "normalizedUsername",
+         email, "normalizedEmail", "termsAcceptedAt")
+       VALUES ('u1', 'Ada', 'Lovelace', 'ada', 'ada', 'ada@example.com',
+         'ada@example.com', '2026-10-01T08:00:00Z')`,
+    );
+    await before.destroy();
+    const termsColumn = async () =>
+      (
+        await dataSource.query<{ nullable: string }[]>(
+          `SELECT is_nullable AS nullable FROM information_schema.columns
+           WHERE table_name = 'users' AND column_name = 'termsAcceptedAt'`,
+        )
+      )[0];
+
+    await dataSource.runMigrations();
+    expect(await termsColumn()).toBeUndefined();
+    expect(await dataSource.query(`SELECT id FROM users`)).toEqual([
+      { id: 'u1' },
+    ]);
+
+    // Reverting brings the column back, empty: the dates cannot be restored.
+    await dataSource.undoLastMigration();
+    expect(await termsColumn()).toEqual({ nullable: 'YES' });
+    expect(
+      await dataSource.query(`SELECT "termsAcceptedAt" FROM users`),
+    ).toEqual([{ termsAcceptedAt: null }]);
   });
 
   it('can be reverted down to an empty schema', async () => {

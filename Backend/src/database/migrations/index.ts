@@ -17,6 +17,7 @@ import { CreateAgendaEvents1788140000000 } from './1788140000000-create-agenda-e
 import { CreateAccountSettings1788220000000 } from './1788220000000-create-account-settings';
 import { SignInWithSynapse1788300000000 } from './1788300000000-sign-in-with-synapse';
 import { AddNotificationItems1788380000000 } from './1788380000000-add-notification-items';
+import { DropTermsAcceptance1795340000000 } from './1795340000000-drop-terms-acceptance';
 
 /** Every migration, oldest first; shared by the app and the in-memory test database. */
 export const MIGRATIONS = [
@@ -39,4 +40,5 @@ export const MIGRATIONS = [
   CreateAccountSettings1788220000000,
   SignInWithSynapse1788300000000,
   AddNotificationItems1788380000000,
+  DropTermsAcceptance1795340000000,
 ];

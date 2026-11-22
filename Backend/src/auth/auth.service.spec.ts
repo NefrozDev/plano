@@ -68,7 +68,7 @@ describe('AuthService', () => {
   });
 
   describe('signIn', () => {
-    it('creates the Plano user on a first visit, with the identity id and terms still to accept', async () => {
+    it('creates the Plano user on a first visit, with the identity id', async () => {
       const claims = claimsFor();
 
       const issued = await service.signIn(claims);
@@ -82,7 +82,6 @@ describe('AuthService', () => {
         email: 'Jamie@Example.com',
         locale: 'en',
         avatarVersion: null,
-        termsAccepted: false,
       });
       const session = await dataSource.manager.findOneByOrFail(Session, {
         userId: claims.sub,
@@ -97,7 +96,7 @@ describe('AuthService', () => {
       await dataSource.manager.update(
         User,
         { id: claims.sub },
-        { locale: 'it', termsAcceptedAt: new Date() },
+        { locale: 'it' },
       );
       await addList(claims.sub);
 
@@ -117,7 +116,6 @@ describe('AuthService', () => {
           email: 'jay@example.com',
           // Plano's own settings stay Plano's.
           locale: 'it',
-          termsAccepted: true,
         }),
       );
       expect(await dataSource.manager.countBy(User, {})).toBe(1);

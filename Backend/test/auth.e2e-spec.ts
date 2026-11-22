@@ -95,7 +95,6 @@ describe('Signing in with the Synapse account (e2e)', () => {
         id: sub,
         username: 'ada',
         locale: 'en',
-        termsAccepted: false,
       }),
     );
     // The checks came from this browser's cookie.

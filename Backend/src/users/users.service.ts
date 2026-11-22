@@ -18,7 +18,7 @@ export interface StoredAvatar {
   type: AvatarType;
 }
 
-/** The signed-in user's own Plano settings: language, profile picture, terms. */
+/** The signed-in user's own Plano settings: language and profile picture. */
 @Injectable()
 export class UsersService {
   constructor(
@@ -33,13 +33,6 @@ export class UsersService {
   ): Promise<AuthUser> {
     return this.updateUser(userId, (user) => {
       if (locale) user.locale = locale;
-    });
-  }
-
-  /** Plano's own terms, once; accepting again keeps the first date. */
-  async acceptTerms(userId: string): Promise<AuthUser> {
-    return this.updateUser(userId, (user) => {
-      user.termsAcceptedAt ??= new Date();
     });
   }
 

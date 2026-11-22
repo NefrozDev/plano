@@ -10,7 +10,7 @@ import {
 
 const PNG = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 1, 2]);
 
-describe('Profile: language, picture and terms (e2e)', () => {
+describe('Profile: language and picture (e2e)', () => {
   let testApp: TestApp;
   let ada: RegisteredUser;
 
@@ -72,17 +72,13 @@ describe('Profile: language, picture and terms (e2e)', () => {
     expect((await session()).username).toBe('ada');
   });
 
-  it("records the acceptance of Plano's terms, once", async () => {
-    expect((await session()).termsAccepted).toBe(false);
-    await http().post('/api/v1/users/me/terms').expect(401);
-
-    const accepted = await http()
+  it('has no terms of its own: the Synapse account covers them', async () => {
+    await http()
       .post('/api/v1/users/me/terms')
       .set('Cookie', ada.cookie)
-      .expect(200);
+      .expect(404);
 
-    expect((accepted.body as AuthUser).termsAccepted).toBe(true);
-    expect((await session()).termsAccepted).toBe(true);
+    expect(await session()).not.toHaveProperty('termsAccepted');
   });
 
   it('uploads, serves and removes a profile picture', async () => {
