@@ -29,7 +29,8 @@
 <div class="screen-content">
   <section class="dashboard-section agenda-section" aria-labelledby="agenda-title">
     <div class="section-heading">
-      <h2 id="agenda-title">{{ 'dashboard.agenda' | transloco }}</h2>
+      <!-- The title leads to its tab; the chevron only shows it. -->
+      <h2 id="agenda-title"><a class="section-link" routerLink="/agenda">{{ 'dashboard.agenda' | transloco }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a></h2>
     </div>
     <div class="week-card" role="group" [attr.aria-label]="weekLabel()">
       @for (day of weekDays(); track day.date) {
@@ -52,7 +53,8 @@
 
   <section class="dashboard-section lists-section" aria-labelledby="lists-title">
     <div class="section-heading">
-      <h2 id="lists-title">{{ 'dashboard.lists' | transloco }}</h2>
+      <!-- The title leads to its tab; the chevron only shows it. -->
+      <h2 id="lists-title"><a class="section-link" routerLink="/lists">{{ 'dashboard.lists' | transloco }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a></h2>
     </div>
     @for (home of homeCards(); track home.id) {
       <!-- The card of the Lists tab, then the items to do, ticked like inside the list. -->
@@ -101,7 +103,8 @@
     aria-labelledby="goals-title"
   >
     <div class="section-heading">
-      <h2 id="goals-title">{{ 'dashboard.goals' | transloco }}</h2>
+      <!-- The title leads to its tab; the chevron only shows it. -->
+      <h2 id="goals-title"><a class="section-link" routerLink="/objectives">{{ 'dashboard.goals' | transloco }}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7" /></svg></a></h2>
     </div>
     <div class="goals-card">
       @for (goal of goals(); track goal.id) {

@@ -300,6 +300,29 @@ describe('DashboardComponent', () => {
     expect(dot?.getAttribute('aria-label')).toBe('Un événement prévu');
   });
 
+  it('leads from each section title to its tab', async () => {
+    @Component({ template: '' })
+    class TabStub {}
+    const router = TestBed.inject(Router);
+    router.resetConfig(['agenda', 'lists', 'objectives'].map((path) => ({ path, component: TabStub })));
+    const fixture = TestBed.createComponent(DashboardComponent);
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const links = Array.from(element.querySelectorAll<HTMLAnchorElement>('.dashboard-section h2 a'));
+
+    expect(links.map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Mon agenda', '/agenda'],
+      ['Mes listes', '/lists'],
+      ['Mes objectifs', '/objectives'],
+    ]);
+    // The chevron is decoration: the link is named by the title alone.
+    expect(links.every((link) => link.querySelector('svg')?.getAttribute('aria-hidden') === 'true')).toBe(true);
+
+    links[2].click();
+    await fixture.whenStable();
+    expect(router.url).toBe('/objectives');
+  });
+
   it('spaces the home cards and their headings the same way', async () => {
     const fixture = TestBed.createComponent(DashboardComponent);
     flushHome([homeList()]);
