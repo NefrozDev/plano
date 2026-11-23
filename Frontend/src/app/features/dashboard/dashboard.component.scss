@@ -138,10 +138,16 @@ app-notifications-bell {
   justify-content: space-between;
   margin-bottom: 0.45rem;
 }
+/* Raised like the logo: a light edge above, a short shadow below and a soft one further down. */
 .section-heading h2 {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.4rem;
+  font-weight: 800;
   letter-spacing: -0.03em;
+  text-shadow:
+    0 -1px 0 rgb(255 255 255 / 90%),
+    0 1.5px 1px rgb(30 35 120 / 22%),
+    0 4px 8px rgb(50 91 226 / 18%);
 }
 /* The section title is the way into its tab: drawn as a title, a chevron telling it opens. */
 .section-heading .section-link {
@@ -156,8 +162,9 @@ app-notifications-bell {
   text-decoration: none;
 }
 .section-link svg {
-  width: 1.1rem;
-  height: 1.1rem;
+  width: 1.3rem;
+  height: 1.3rem;
+  filter: drop-shadow(0 1.5px 1px rgb(30 35 120 / 22%));
   fill: none;
   stroke: var(--color-primary);
   stroke-linecap: round;
