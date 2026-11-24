@@ -20,6 +20,7 @@ describe('list mapper', () => {
       assignedToUserId: 'user-2',
       reminder: '2030-01-03T18:00',
       notes: 'Demi-écrémé',
+      commentCount: 3,
       ...overrides,
     }) as ListEntry;
 
@@ -42,6 +43,7 @@ describe('list mapper', () => {
       assignedTo: 'user-2',
       reminder: '2030-01-03T18:00',
       notes: 'Demi-écrémé',
+      commentCount: 3,
     });
   });
 

@@ -14,6 +14,8 @@ export type NotificationKind =
   | 'list.invited'
   /** Someone else added items to a list. */
   | 'list.entries'
+  /** Someone wrote in the chat of an entry the user follows (`itemIds`: the entries). */
+  | 'list.comment'
   | 'objective.invited'
   | 'objective.contribution'
   | 'objective.completed'

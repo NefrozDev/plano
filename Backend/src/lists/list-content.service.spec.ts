@@ -56,6 +56,7 @@ describe('ListContentService', () => {
       assignedTo: null,
       reminder: null,
       notes: '',
+      commentCount: 0,
     });
     const detail = await bed.lists.findOne(list.id, bed.ada);
     expect(detail.sections.map(({ name }) => name)).toEqual([

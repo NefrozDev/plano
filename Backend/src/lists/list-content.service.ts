@@ -19,6 +19,7 @@ import type {
   UpdateSectionDto,
 } from './dto/section-entry.dto';
 import { sentFields } from './dto/validation';
+import { followUnlessChosen } from './entry-followers';
 import { ListEntry } from './entities/list-entry.entity';
 import { ListMember } from './entities/list-member.entity';
 import { ListSection } from './entities/list-section.entity';
@@ -147,6 +148,7 @@ export class ListContentService {
             position: await manager.count(ListEntry, { where: { sectionId } }),
           }),
         );
+        await followUnlessChosen(manager, entry.id, [userId]);
         return this.toResponse(manager, entry.id);
       },
     );
@@ -168,6 +170,8 @@ export class ListContentService {
           await this.requireListMember(manager, list, assignedTo);
         }
         entry.assignedToUserId = assignedTo;
+        if (assignedTo)
+          await followUnlessChosen(manager, entry.id, [assignedTo]);
       }
       Object.assign(entry, fields);
       await manager.save(entry);

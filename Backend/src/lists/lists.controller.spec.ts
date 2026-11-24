@@ -3,6 +3,7 @@ import { ListSettingsController } from './list-settings.controller';
 import type { ListSettingsService } from './list-settings.service';
 import { ListsController } from './lists.controller';
 import type { ListContentService } from './list-content.service';
+import type { ListEntryChatService } from './list-entry-chat.service';
 import type { ListPreferencesService } from './list-preferences.service';
 import type { ListsService } from './lists.service';
 
@@ -21,6 +22,7 @@ describe('ListsController', () => {
   let lists: Record<string, Mock>;
   let content: Record<string, Mock>;
   let preferences: Record<string, Mock>;
+  let chat: Record<string, Mock>;
   let controller: ListsController;
 
   beforeEach(() => {
@@ -51,17 +53,19 @@ describe('ListsController', () => {
       'removeEntry',
     ]);
     preferences = service(['home', 'reorder', 'setOnHome']);
+    chat = service(['chat', 'addComment', 'removeComment', 'follow']);
     controller = new ListsController(
       lists as unknown as ListsService,
       content as unknown as ListContentService,
       preferences as unknown as ListPreferencesService,
+      chat as unknown as ListEntryChatService,
     );
   });
 
   const cases: {
     handler: string;
     call: (c: ListsController) => Promise<unknown>;
-    service: 'lists' | 'content' | 'preferences';
+    service: 'lists' | 'content' | 'preferences' | 'chat';
     method: string;
     args: unknown[];
   }[] = [
@@ -218,12 +222,40 @@ describe('ListsController', () => {
       method: 'removeMember',
       args: [LIST, MEMBER, USER],
     },
+    {
+      handler: 'findComments',
+      call: (c) => c.findComments(USER, LIST, ENTRY),
+      service: 'chat',
+      method: 'chat',
+      args: [LIST, ENTRY, USER],
+    },
+    {
+      handler: 'addComment',
+      call: (c) => c.addComment(USER, LIST, ENTRY, { body: 'Bio ?' }),
+      service: 'chat',
+      method: 'addComment',
+      args: [LIST, ENTRY, USER, { body: 'Bio ?' }],
+    },
+    {
+      handler: 'removeComment',
+      call: (c) => c.removeComment(USER, LIST, ENTRY, 'comment-1'),
+      service: 'chat',
+      method: 'removeComment',
+      args: [LIST, ENTRY, 'comment-1', USER],
+    },
+    {
+      handler: 'follow',
+      call: (c) => c.follow(USER, LIST, ENTRY, { following: false }),
+      service: 'chat',
+      method: 'follow',
+      args: [LIST, ENTRY, USER, false],
+    },
   ];
 
   it.each(cases)(
     '$handler forwards to the $service service ($method) with the ids in order',
     async ({ call, service, method, args }) => {
-      const target = { lists, content, preferences }[service];
+      const target = { lists, content, preferences, chat }[service];
 
       await expect(call(controller)).resolves.toEqual({ from: method });
 
@@ -234,6 +266,7 @@ describe('ListsController', () => {
         ...Object.entries(lists),
         ...Object.entries(content),
         ...Object.entries(preferences),
+        ...Object.entries(chat),
       ].filter(([name, mock]) => mock !== target[method] && name !== method);
       for (const [, mock] of others) expect(mock).not.toHaveBeenCalled();
     },

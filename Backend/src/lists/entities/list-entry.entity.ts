@@ -78,6 +78,10 @@ export class ListEntry {
   @Column({ type: 'varchar', length: 2000, default: '' })
   notes!: string;
 
+  /** Messages in its chat, kept with each one added or removed. */
+  @Column({ type: 'integer', default: 0 })
+  commentCount!: number;
+
   /** Display order within the section, from 0. */
   @Column({ type: 'integer' })
   position!: number;

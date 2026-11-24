@@ -4,6 +4,8 @@ import { AuthModule } from '../auth/auth.module';
 import { DatabaseModule } from '../database/database.module';
 import { FriendsModule } from '../friends/friends.module';
 import { LiveModule } from '../live/live.module';
+import { ListEntryComment } from './entities/list-entry-comment.entity';
+import { ListEntryFollower } from './entities/list-entry-follower.entity';
 import { ListEntry } from './entities/list-entry.entity';
 import { ListMember } from './entities/list-member.entity';
 import { ListPreference } from './entities/list-preference.entity';
@@ -14,6 +16,7 @@ import { ListAccessService } from './list-access.service';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { ListChangesService } from './list-changes.service';
 import { ListContentService } from './list-content.service';
+import { ListEntryChatService } from './list-entry-chat.service';
 import { ListPreferencesService } from './list-preferences.service';
 import { ListSettingsController } from './list-settings.controller';
 import { ListSettingsService } from './list-settings.service';
@@ -33,6 +36,8 @@ import { ListsService } from './lists.service';
       ListMember,
       ListSection,
       ListEntry,
+      ListEntryComment,
+      ListEntryFollower,
       ListSettings,
       ListPreference,
     ]),
@@ -43,6 +48,7 @@ import { ListsService } from './lists.service';
     ListChangesService,
     ListsService,
     ListContentService,
+    ListEntryChatService,
     ListPreferencesService,
     ListSettingsService,
   ],

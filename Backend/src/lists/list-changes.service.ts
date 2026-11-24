@@ -85,6 +85,34 @@ export class ListChangesService {
     });
   }
 
+  /**
+   * Followers of the entry who can still open the list hear that someone wrote
+   * in its chat, once per list while unread; the entry is the item.
+   */
+  async entryCommented(
+    list: List,
+    entryId: string,
+    actorId: string,
+    followers: readonly string[],
+  ): Promise<void> {
+    try {
+      const audience = new Set(await this.audience(list.id));
+      await this.notifications.notify(
+        followers.filter((userId) => audience.has(userId)),
+        {
+          area: 'lists',
+          kind: 'list.comment',
+          targetId: list.id,
+          title: list.name,
+          itemId: entryId,
+          actorId,
+        },
+      );
+    } catch (error) {
+      this.logger.warn(`No notification for list ${list.id}: ${String(error)}`);
+    }
+  }
+
   /** Everyone else on the list hears that items were added, once while unread. */
   async entriesAdded(
     list: List,

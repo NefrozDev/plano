@@ -24,6 +24,7 @@ export function toEntryResponse(entry: ListEntry): ListEntryResponse {
     assignedTo: entry.assignedToUserId,
     reminder: entry.reminder,
     notes: entry.notes,
+    commentCount: entry.commentCount,
   };
 }
 

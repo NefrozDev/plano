@@ -2,7 +2,10 @@ import type {
   HomeList,
   ListDetail,
   ListEntry,
+  ListEntryChat,
+  ListEntryComment,
   ListSection,
+  NotificationsResponse,
   ListSettings,
   ListSummary,
 } from '@plano/common';
@@ -476,5 +479,160 @@ describe('Lists API (e2e)', () => {
       .set('Cookie', bob.cookie)
       .expect(200);
     expect((others.body as ListSettings).defaultView).toBe('list');
+  });
+
+  describe('entry chat', () => {
+    let entry: ListEntry;
+    const chatPath = () =>
+      `/api/v1/lists/${list.id}/entries/${entry.id}/comments`;
+
+    beforeEach(async () => {
+      const section = (
+        await http()
+          .post(`/api/v1/lists/${list.id}/sections`)
+          .set('Cookie', ada.cookie)
+          .send({ name: 'Frais', color: '#23c666' })
+          .expect(201)
+      ).body as ListSection;
+      entry = (
+        await http()
+          .post(`/api/v1/lists/${list.id}/sections/${section.id}/entries`)
+          .set('Cookie', ada.cookie)
+          .send({ name: 'Lait' })
+          .expect(201)
+      ).body as ListEntry;
+      await http()
+        .post(`/api/v1/lists/${list.id}/members`)
+        .set('Cookie', ada.cookie)
+        .send({ userId: bob.user.id, role: 'viewer' })
+        .expect(201);
+    });
+
+    const adaChatNews = async () =>
+      (
+        (
+          await http()
+            .get('/api/v1/notifications')
+            .set('Cookie', ada.cookie)
+            .expect(200)
+        ).body as NotificationsResponse
+      ).items.filter(({ kind }) => kind === 'list.comment');
+
+    it('lets a viewer write a trimmed message that notifies whoever added the entry', async () => {
+      const sent = await http()
+        .post(chatPath())
+        .set('Cookie', bob.cookie)
+        .send({ body: '  Entier ou demi-écrémé ?  ' })
+        .expect(201);
+      expect(sent.body).toMatchObject({
+        body: 'Entier ou demi-écrémé ?',
+        author: { id: bob.user.id },
+      });
+
+      const chat = await http()
+        .get(chatPath())
+        .set('Cookie', bob.cookie)
+        .expect(200);
+      expect(chat.body as ListEntryChat).toEqual({
+        comments: [sent.body as ListEntryComment],
+        following: true,
+      });
+      expect(await adaChatNews()).toEqual([
+        expect.objectContaining({ targetId: list.id, itemIds: [entry.id] }),
+      ]);
+      const detail = await http()
+        .get(`/api/v1/lists/${list.id}`)
+        .set('Cookie', ada.cookie)
+        .expect(200);
+      expect((detail.body as ListDetail).sections[0].entries[0]).toMatchObject({
+        commentCount: 1,
+      });
+    });
+
+    it('stops notifying a user who unfollowed the chat', async () => {
+      await http()
+        .put(`/api/v1/lists/${list.id}/entries/${entry.id}/following`)
+        .set('Cookie', ada.cookie)
+        .send({ following: false })
+        .expect(204);
+
+      await http()
+        .post(chatPath())
+        .set('Cookie', bob.cookie)
+        .send({ body: 'Acheté' })
+        .expect(201);
+
+      expect(await adaChatNews()).toEqual([]);
+      const chat = await http()
+        .get(chatPath())
+        .set('Cookie', ada.cookie)
+        .expect(200);
+      expect((chat.body as ListEntryChat).following).toBe(false);
+    });
+
+    it('rejects blank, long or unexpected messages and keeps the chat empty', async () => {
+      for (const body of [
+        { body: '   ' },
+        { body: 'x'.repeat(1001) },
+        { body: 'Salut', authorId: ada.user.id },
+        {},
+      ]) {
+        const response = await http()
+          .post(chatPath())
+          .set('Cookie', bob.cookie)
+          .send(body)
+          .expect(400);
+        expect(response.body).toMatchObject({ statusCode: 400 });
+      }
+      await http()
+        .put(`/api/v1/lists/${list.id}/entries/${entry.id}/following`)
+        .set('Cookie', bob.cookie)
+        .send({ following: 'yes' })
+        .expect(400);
+
+      const chat = await http()
+        .get(chatPath())
+        .set('Cookie', bob.cookie)
+        .expect(200);
+      expect((chat.body as ListEntryChat).comments).toEqual([]);
+    });
+
+    it('refuses to remove a message of someone else, unless asked by the owner', async () => {
+      const adas = (
+        await http()
+          .post(chatPath())
+          .set('Cookie', ada.cookie)
+          .send({ body: 'Demi-écrémé.' })
+          .expect(201)
+      ).body as ListEntryComment;
+
+      const refused = await http()
+        .delete(`${chatPath()}/${adas.id}`)
+        .set('Cookie', bob.cookie)
+        .expect(403);
+      expect(refused.body).toMatchObject({
+        errorCode: 'lists.ownCommentsOnly',
+      });
+
+      await http()
+        .delete(`${chatPath()}/${adas.id}`)
+        .set('Cookie', ada.cookie)
+        .expect(204);
+      const chat = await http()
+        .get(chatPath())
+        .set('Cookie', ada.cookie)
+        .expect(200);
+      expect((chat.body as ListEntryChat).comments).toEqual([]);
+    });
+
+    it('hides the chat from someone the list is not shared with', async () => {
+      const cyd = await registerUser(testApp.app, 'cyd');
+
+      const response = await http()
+        .get(chatPath())
+        .set('Cookie', cyd.cookie)
+        .expect(404);
+      expect(response.body).toMatchObject({ errorCode: 'lists.notFound' });
+    });
   });
 });

@@ -7,6 +7,8 @@ import { Session } from '../../auth/session.entity';
 import { Friendship } from '../../friends/friendship.entity';
 import { GroupMembership } from '../../groups/group-membership.entity';
 import { Group } from '../../groups/group.entity';
+import { ListEntryComment } from '../../lists/entities/list-entry-comment.entity';
+import { ListEntryFollower } from '../../lists/entities/list-entry-follower.entity';
 import { ListEntry } from '../../lists/entities/list-entry.entity';
 import { ListMember } from '../../lists/entities/list-member.entity';
 import { ListPreference } from '../../lists/entities/list-preference.entity';
@@ -37,6 +39,8 @@ export const ENTITIES = [
   ListMember,
   ListSection,
   ListEntry,
+  ListEntryComment,
+  ListEntryFollower,
   ListSettings,
   ListPreference,
   Objective,

@@ -16,6 +16,8 @@ import type {
   HomeList,
   ListDetail,
   ListEntry,
+  ListEntryChat,
+  ListEntryComment,
   ListMember,
   ListReminder,
   ListSection,
@@ -41,11 +43,14 @@ import {
   UpdateEntryDto,
   UpdateSectionDto,
 } from './dto/section-entry.dto';
+import { AddEntryCommentDto, FollowEntryDto } from './dto/entry-chat.dto';
 import { ListContentService } from './list-content.service';
+import { ListEntryChatService } from './list-entry-chat.service';
 import { ListPreferencesService } from './list-preferences.service';
 import { ListsService } from './lists.service';
 
 const ListId = () => Param('listId', ParseUUIDPipe);
+const EntryId = () => Param('entryId', ParseUUIDPipe);
 
 @Controller('lists')
 @UseGuards(AllowedOriginGuard, SessionAuthGuard)
@@ -54,6 +59,7 @@ export class ListsController {
     private readonly lists: ListsService,
     private readonly content: ListContentService,
     private readonly preferences: ListPreferencesService,
+    private readonly chat: ListEntryChatService,
   ) {}
 
   @Get()
@@ -207,6 +213,49 @@ export class ListsController {
     @Param('entryId', ParseUUIDPipe) entryId: string,
   ): Promise<void> {
     return this.content.removeEntry(listId, entryId, userId);
+  }
+
+  /** The entry's chat and whether the user follows it. */
+  @Get(':listId/entries/:entryId/comments')
+  findComments(
+    @CurrentUser('id') userId: string,
+    @ListId() listId: string,
+    @EntryId() entryId: string,
+  ): Promise<ListEntryChat> {
+    return this.chat.chat(listId, entryId, userId);
+  }
+
+  @Post(':listId/entries/:entryId/comments')
+  addComment(
+    @CurrentUser('id') userId: string,
+    @ListId() listId: string,
+    @EntryId() entryId: string,
+    @Body() details: AddEntryCommentDto,
+  ): Promise<ListEntryComment> {
+    return this.chat.addComment(listId, entryId, userId, details);
+  }
+
+  @Delete(':listId/entries/:entryId/comments/:commentId')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  removeComment(
+    @CurrentUser('id') userId: string,
+    @ListId() listId: string,
+    @EntryId() entryId: string,
+    @Param('commentId', ParseUUIDPipe) commentId: string,
+  ): Promise<void> {
+    return this.chat.removeComment(listId, entryId, commentId, userId);
+  }
+
+  /** Follows or unfollows the entry's chat: its new messages notify the user or not. */
+  @Put(':listId/entries/:entryId/following')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  follow(
+    @CurrentUser('id') userId: string,
+    @ListId() listId: string,
+    @EntryId() entryId: string,
+    @Body() { following }: FollowEntryDto,
+  ): Promise<void> {
+    return this.chat.follow(listId, entryId, userId, following);
   }
 
   @Post(':listId/members')

@@ -41,6 +41,8 @@ export const API_ERROR_CODES = [
   'lists.alreadyMember',
   'lists.ownerOnlyRemovesMembers',
   'lists.memberNotFound',
+  'lists.commentNotFound',
+  'lists.ownCommentsOnly',
   'notifications.notFound',
   'objectives.notFound',
   'objectives.viewOnly',

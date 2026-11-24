@@ -124,6 +124,40 @@ export interface ListEntry {
   assignedTo: string | null;
   reminder: LocalDateTime | null;
   notes: string;
+  /** Messages in the entry's chat. */
+  commentCount: number;
+}
+
+/** A message in an entry's chat. */
+export interface ListEntryComment {
+  id: string;
+  body: string;
+  /** Null once their account is deleted. */
+  author: {
+    id: string;
+    name: string;
+    /** See ListMember. */
+    avatarVersion: number | null;
+  } | null;
+  /** ISO 8601 timestamp. */
+  createdAt: string;
+}
+
+/**
+ * An entry's chat, oldest message first. `following`: the user is told of new
+ * messages. Writing on an entry, adding it or being assigned it follows it.
+ */
+export interface ListEntryChat {
+  comments: ListEntryComment[];
+  following: boolean;
+}
+
+export interface AddEntryCommentRequest {
+  body: string;
+}
+
+export interface FollowEntryRequest {
+  following: boolean;
 }
 
 export interface ListSection {

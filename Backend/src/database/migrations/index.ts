@@ -18,6 +18,7 @@ import { CreateAccountSettings1788220000000 } from './1788220000000-create-accou
 import { SignInWithSynapse1788300000000 } from './1788300000000-sign-in-with-synapse';
 import { AddNotificationItems1788380000000 } from './1788380000000-add-notification-items';
 import { DropTermsAcceptance1795340000000 } from './1795340000000-drop-terms-acceptance';
+import { AddListEntryChat1795420000000 } from './1795420000000-add-list-entry-chat';
 
 /** Every migration, oldest first; shared by the app and the in-memory test database. */
 export const MIGRATIONS = [
@@ -41,4 +42,5 @@ export const MIGRATIONS = [
   SignInWithSynapse1788300000000,
   AddNotificationItems1788380000000,
   DropTermsAcceptance1795340000000,
+  AddListEntryChat1795420000000,
 ];

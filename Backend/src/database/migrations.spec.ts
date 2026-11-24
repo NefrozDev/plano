@@ -94,37 +94,96 @@ describe('migrations', () => {
          'ada@example.com', '2026-10-01T08:00:00Z')`,
     );
     await before.destroy();
+    // Up to the drop only: later migrations come after it.
+    const through = new DataSource({
+      type: 'postgres',
+      url: database.url,
+      migrations: MIGRATIONS.slice(0, dropTerms + 1),
+    });
+    await through.initialize();
     const termsColumn = async () =>
       (
-        await dataSource.query<{ nullable: string }[]>(
+        await through.query<{ nullable: string }[]>(
           `SELECT is_nullable AS nullable FROM information_schema.columns
            WHERE table_name = 'users' AND column_name = 'termsAcceptedAt'`,
         )
       )[0];
 
-    await dataSource.runMigrations();
+    await through.runMigrations();
     expect(await termsColumn()).toBeUndefined();
-    expect(await dataSource.query(`SELECT id FROM users`)).toEqual([
-      { id: 'u1' },
-    ]);
+    expect(await through.query(`SELECT id FROM users`)).toEqual([{ id: 'u1' }]);
 
     // Reverting brings the column back, empty: the dates cannot be restored.
-    await dataSource.undoLastMigration();
+    await through.undoLastMigration();
     expect(await termsColumn()).toEqual({ nullable: 'YES' });
-    expect(
-      await dataSource.query(`SELECT "termsAcceptedAt" FROM users`),
-    ).toEqual([{ termsAcceptedAt: null }]);
+    expect(await through.query(`SELECT "termsAcceptedAt" FROM users`)).toEqual([
+      { termsAcceptedAt: null },
+    ]);
+    await through.destroy();
   });
 
-  it('can be reverted down to an empty schema', async () => {
-    await dataSource.runMigrations();
-    for (let i = 0; i < MIGRATIONS.length; i++) {
-      await dataSource.undoLastMigration();
-    }
-
-    const tables = await dataSource.query<{ tablename: string }[]>(
-      `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'migrations'`,
+  it('make whoever added or was assigned an existing entry follow its chat', async () => {
+    const entryChat = MIGRATIONS.findIndex(
+      (migration) => migration.name === 'AddListEntryChat1795420000000',
     );
-    expect(tables).toEqual([]);
+    const before = new DataSource({
+      type: 'postgres',
+      url: database.url,
+      migrations: MIGRATIONS.slice(0, entryChat),
+    });
+    await before.initialize();
+    await before.runMigrations();
+    await before.query(
+      `INSERT INTO users (id, "firstName", "lastName", username, "normalizedUsername", email, "normalizedEmail")
+       VALUES ('ada', 'Ada', 'L', 'ada', 'ada', 'ada@example.com', 'ada@example.com'),
+              ('bob', 'Bob', 'M', 'bob', 'bob', 'bob@example.com', 'bob@example.com')`,
+    );
+    await before.query(
+      `INSERT INTO lists (id, "ownerId", name, icon, color) VALUES ('l1', 'ada', 'Courses', 'cart', '#2ecb70')`,
+    );
+    await before.query(
+      `INSERT INTO list_sections (id, "listId", name, color, position) VALUES ('s1', 'l1', 'Frais', '#23c666', 0)`,
+    );
+    await before.query(
+      `INSERT INTO list_entries (id, "listId", "sectionId", name, "addedByUserId", "assignedToUserId", position)
+       VALUES ('mine', 'l1', 's1', 'Lait', 'ada', 'ada', 0),
+              ('assigned', 'l1', 's1', 'Œufs', 'ada', 'bob', 1),
+              ('orphan', 'l1', 's1', 'Pain', NULL, NULL, 2)`,
+    );
+    await before.destroy();
+
+    await dataSource.runMigrations();
+
+    expect(
+      await dataSource.query(
+        `SELECT "entryId", "userId", following FROM list_entry_followers ORDER BY "entryId", "userId"`,
+      ),
+    ).toEqual([
+      { entryId: 'assigned', userId: 'ada', following: true },
+      { entryId: 'assigned', userId: 'bob', following: true },
+      { entryId: 'mine', userId: 'ada', following: true },
+    ]);
+    expect(
+      await dataSource.query(
+        `SELECT DISTINCT "commentCount" AS count FROM list_entries`,
+      ),
+    ).toEqual([{ count: 0 }]);
   });
+
+  // Every migration down and back: slower than the default 5 s on a cold server.
+  it(
+    'can be reverted down to an empty schema',
+    { timeout: 30_000 },
+    async () => {
+      await dataSource.runMigrations();
+      for (let i = 0; i < MIGRATIONS.length; i++) {
+        await dataSource.undoLastMigration();
+      }
+
+      const tables = await dataSource.query<{ tablename: string }[]>(
+        `SELECT tablename FROM pg_tables WHERE schemaname = 'public' AND tablename <> 'migrations'`,
+      );
+      expect(tables).toEqual([]);
+    },
+  );
 });

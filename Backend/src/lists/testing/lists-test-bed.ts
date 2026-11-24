@@ -18,6 +18,7 @@ import { NotificationsService } from '../../notifications/notifications.service'
 import { ListAccessService } from '../list-access.service';
 import { ListChangesService } from '../list-changes.service';
 import { ListContentService } from '../list-content.service';
+import { ListEntryChatService } from '../list-entry-chat.service';
 import { ListPreferencesService } from '../list-preferences.service';
 import { ListSettingsService } from '../list-settings.service';
 import { ListsService } from '../lists.service';
@@ -27,6 +28,7 @@ export interface ListsTestBed {
   lists: ListsService;
   preferences: ListPreferencesService;
   content: ListContentService;
+  chat: ListEntryChatService;
   settings: ListSettingsService;
   /** Receives the live events the services publish; spy on `publish`. */
   live: LiveEventsService;
@@ -113,6 +115,7 @@ export async function createListsTestBed(): Promise<ListsTestBed> {
     ),
     preferences,
     content: new ListContentService(dataSource, writeLock, access, changes),
+    chat: new ListEntryChatService(dataSource, writeLock, access, changes),
     live,
     notifications,
     listAccess: access,
