@@ -83,6 +83,8 @@
       "listInvited": "{{name}} shared the list “{{title}}” with you.",
       "listEntries": "{{name}} added an item to “{{title}}”.",
       "listEntriesMany": "{{count}} items added to “{{title}}”, the last by {{name}}.",
+      "listComment": "{{name}} wrote about an item of “{{title}}”.",
+      "listCommentMany": "{{count}} messages about items of “{{title}}”, the latest from {{name}}.",
       "contributionMany": "{{count}} contributions to “{{title}}”, the last by {{name}}.",
       "commentMany": "{{count}} comments on “{{title}}”, the last by {{name}}.",
       "agendaInvited": "{{name}} invited you to “{{title}}”.",
@@ -195,7 +197,9 @@
       "shareWithContactsOnly": "You can only share a list with your friends and the members of your groups.",
       "alreadyMember": "This person already has access to the list.",
       "ownerOnlyRemovesMembers": "Only the list’s owner can remove a member.",
-      "memberNotFound": "This person doesn’t have access to the list."
+      "memberNotFound": "This person doesn’t have access to the list.",
+      "commentNotFound": "This message no longer exists.",
+      "ownCommentsOnly": "You can only delete your own messages."
     },
     "notifications": {
       "notFound": "This notification no longer exists."
@@ -688,13 +692,30 @@
       "unassigned": "Unassigned",
       "reminder": "Reminder",
       "notes": "Notes",
-      "notesPlaceholder": "Add a note…"
+      "notesPlaceholder": "Add a note…",
+      "chat": {
+        "heading": "Chat",
+        "follow": "Follow",
+        "followingHint": "You are notified of every new message.",
+        "notFollowingHint": "You are not notified of new messages.",
+        "you": "You",
+        "yourMessage": "Your message",
+        "writeMessage": "Write a message…",
+        "send": "Send the message",
+        "deleteMessage": "Delete the message",
+        "empty": "No messages yet. Ask a question or leave a note.",
+        "failed": "The message could not be sent. Try again."
+      }
     },
     "row": {
       "delete": "Delete {{name}} for good",
       "markDone": "Mark {{name}} as done",
       "markUndone": "Mark {{name}} as not done",
-      "move": "Move {{name}}"
+      "move": "Move {{name}}",
+      "messages": {
+        "one": "{{count}} message",
+        "other": "{{count}} messages"
+      }
     },
     "section": {
       "delete": "Delete the section {{name}}",

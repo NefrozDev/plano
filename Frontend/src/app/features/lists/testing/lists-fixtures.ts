@@ -14,6 +14,7 @@ export function entry(id: string, name: string, changes: Partial<ListEntry> = {}
     assignedTo: null,
     reminder: null,
     notes: '',
+    commentCount: 0,
     ...changes,
   };
 }

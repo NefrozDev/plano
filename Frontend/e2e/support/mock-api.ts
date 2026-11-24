@@ -7,6 +7,8 @@ import {
   type Friend,
   type FriendRequests,
   type HomeList,
+  type ListDetail,
+  type ListEntryChat,
   type Locale,
   type NotificationsResponse,
 } from '@plano/common';
@@ -106,6 +108,38 @@ const friendRequests: FriendRequests = {
     },
   ],
   outgoing: [],
+};
+
+/** "Lait" has a chat: Bob asked, the signed-in user answered. */
+function listWithChat(): ListDetail {
+  const detail = listDetail();
+  return {
+    ...detail,
+    sections: detail.sections.map((section) => ({
+      ...section,
+      entries: section.entries.map((item) =>
+        item.id === 'milk' ? { ...item, commentCount: 2 } : item,
+      ),
+    })),
+  };
+}
+
+const milkChat: ListEntryChat = {
+  following: true,
+  comments: [
+    {
+      id: 'comment-1',
+      body: 'Entier ou demi-écrémé ?',
+      author: { id: 'user-bob', name: 'Bob Martin', avatarVersion: null },
+      createdAt: '2026-10-14T17:05:00Z',
+    },
+    {
+      id: 'comment-2',
+      body: 'Demi-écrémé, en bouteille de verre.',
+      author: { id: 'user-ada', name: 'Ada Lovelace', avatarVersion: null },
+      createdAt: '2026-10-14T17:12:00Z',
+    },
+  ],
 };
 
 const homeLists: HomeList[] = [
@@ -257,7 +291,9 @@ export async function mockApi(
     if (area === 'groups' && !rest)
       return groups.some((g) => g.id === id) ? json(groups[0]) : notFound();
     if (area === 'lists' && !rest)
-      return id === 'list-1' ? json(listDetail()) : notFound();
+      return id === 'list-1' ? json(listWithChat()) : notFound();
+    if (area === 'lists' && id === 'list-1' && rest === 'entries/milk/comments')
+      return json(milkChat);
     if (area === 'objectives') {
       if (rest === 'activity' || rest === 'comments') return json([]);
       if (id === 'obj-1' && !rest) return json(objectiveDetail());

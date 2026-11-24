@@ -34,6 +34,22 @@ describe('ListEntryRowComponent', () => {
     fixture.detectChanges();
   });
 
+  it('shows how many messages its chat holds, named for screen readers, and nothing without any', () => {
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.entry-chat')).toBeNull();
+
+    fixture.componentRef.setInput('entry', listEntry('milk', 'Lait', { commentCount: 3 }));
+    fixture.detectChanges();
+
+    const badge = element.querySelector('.entry-chat') as HTMLElement;
+    expect(badge.getAttribute('role')).toBe('img');
+    expect(badge.getAttribute('aria-label')).toBe('3 messages');
+    expect(badge.textContent?.trim()).toBe('3');
+    // Inside the name button: tapping it opens the entry, chat included.
+    expect(badge.closest('.entry-name')).not.toBeNull();
+    expect(emitted).toEqual([]);
+  });
+
   it('exposes its ids for the parent drag hit-test and emits toggle and open', () => {
     const element = fixture.nativeElement as HTMLElement;
     const entryElement = element.querySelector('.entry') as HTMLElement;

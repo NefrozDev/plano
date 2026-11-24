@@ -263,6 +263,27 @@ describe('NotificationsStore', () => {
     expect(notificationLink(notification({ area: 'agenda', targetId: 'e' }))).toEqual({ commands: ['/agenda/events', 'e'] });
   });
 
+  it('opens the entry whose chat has news, the latest one when there are several', () => {
+    expect(notificationLink(notification({ kind: 'list.comment', targetId: 'l', itemIds: ['milk', 'bread'] }))).toEqual({
+      commands: ['/lists', 'l'],
+      queryParams: { entry: 'bread' },
+    });
+    // Added entries are marked on the list, none is opened.
+    expect(notificationLink(notification({ kind: 'list.entries', targetId: 'l', itemIds: ['milk'] }))).toEqual({
+      commands: ['/lists', 'l'],
+    });
+    expect(notificationLink(notification({ kind: 'list.comment', targetId: 'l', itemIds: [] }))).toEqual({ commands: ['/lists', 'l'] });
+  });
+
+  it('takes the bell to the entry of a chat notification', async () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    await store.open(notification({ id: 'c', kind: 'list.comment', targetId: 'l', itemIds: ['milk'], read: true }));
+
+    expect(navigate).toHaveBeenCalledExactlyOnceWith(['/lists', 'l'], { queryParams: { entry: 'milk' } });
+    http.expectNone('/api/v1/notifications/c/read');
+  });
+
   it('points at the item inside the place: what was added, the person, the guest who answered', () => {
     expect(notificationNewsIds(notification({ kind: 'list.entries', itemIds: ['e-1', 'e-2'] }))).toEqual(['e-1', 'e-2']);
     expect(notificationNewsIds(notification({ area: 'objectives', kind: 'objective.comment', itemIds: ['c-1'] }))).toEqual(['c-1']);

@@ -83,6 +83,8 @@
       "listInvited": "{{name}} a partagé la liste « {{title}} » avec vous.",
       "listEntries": "{{name}} a ajouté un élément à « {{title}} ».",
       "listEntriesMany": "{{count}} éléments ajoutés à « {{title}} », le dernier par {{name}}.",
+      "listComment": "{{name}} a écrit sur un élément de « {{title}} ».",
+      "listCommentMany": "{{count}} messages sur les éléments de « {{title}} », le dernier de {{name}}.",
       "contributionMany": "{{count}} contributions à « {{title}} », la dernière de {{name}}.",
       "commentMany": "{{count}} commentaires sur « {{title}} », le dernier de {{name}}.",
       "agendaInvited": "{{name}} vous invite à « {{title}} ».",
@@ -195,7 +197,9 @@
       "shareWithContactsOnly": "Vous ne pouvez partager une liste qu’avec vos amis et les membres de vos groupes.",
       "alreadyMember": "Cette personne a déjà accès à la liste.",
       "ownerOnlyRemovesMembers": "Seul le propriétaire de la liste peut retirer un membre.",
-      "memberNotFound": "Cette personne n’a pas accès à la liste."
+      "memberNotFound": "Cette personne n’a pas accès à la liste.",
+      "commentNotFound": "Ce message n’existe plus.",
+      "ownCommentsOnly": "Vous ne pouvez supprimer que vos propres messages."
     },
     "notifications": {
       "notFound": "Cette notification n’existe plus."
@@ -688,13 +692,30 @@
       "unassigned": "Non assigné",
       "reminder": "Rappel",
       "notes": "Notes",
-      "notesPlaceholder": "Ajouter une note…"
+      "notesPlaceholder": "Ajouter une note…",
+      "chat": {
+        "heading": "Discussion",
+        "follow": "Suivre",
+        "followingHint": "Vous êtes notifié(e) de chaque nouveau message.",
+        "notFollowingHint": "Vous n’êtes pas notifié(e) des nouveaux messages.",
+        "you": "Vous",
+        "yourMessage": "Votre message",
+        "writeMessage": "Écrire un message…",
+        "send": "Envoyer le message",
+        "deleteMessage": "Supprimer le message",
+        "empty": "Aucun message pour l’instant. Posez une question ou laissez un mot.",
+        "failed": "Le message n’a pas pu être envoyé. Réessayez."
+      }
     },
     "row": {
       "delete": "Supprimer définitivement {{name}}",
       "markDone": "Marquer {{name}} comme terminé",
       "markUndone": "Marquer {{name}} comme non terminé",
-      "move": "Déplacer {{name}}"
+      "move": "Déplacer {{name}}",
+      "messages": {
+        "one": "{{count}} message",
+        "other": "{{count}} messages"
+      }
     },
     "section": {
       "delete": "Supprimer la section {{name}}",

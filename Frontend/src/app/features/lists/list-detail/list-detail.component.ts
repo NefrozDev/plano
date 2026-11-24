@@ -133,6 +133,8 @@ export class ListDetailComponent {
   readonly draggedSection = signal<string | null>(null);
   /** Whether the current drag reordered anything, i.e. needs saving. */
   private dragMoved = false;
+  /** The entry, editor or sharing panel covers the whole list. */
+  readonly covered = computed(() => !!this.activeEntry() || this.listEditorOpen() || this.sharingOpen());
   readonly activeEntry = computed(() => {
     const ref = this.selected();
     const section = this.list()?.sections.find(({ id }) => id === ref?.sectionId);
@@ -145,6 +147,8 @@ export class ListDetailComponent {
     this.listId = route.paramMap.get('listId') ?? '';
     this.news = readNotificationsWhileOpen('lists', () => this.listId);
     const openEditor = route.queryParamMap.has('edit');
+    // A chat notification opens its entry.
+    const entryToOpen = route.queryParamMap.get('entry');
     void this.store.open(this.listId).then((found) => {
       this.notFound.set(!found);
       // Sections with everything checked open folded, as they fold when their last item is checked.
@@ -155,6 +159,8 @@ export class ListDetailComponent {
       );
       // A list created from the overview opens straight in its editor.
       if (found && openEditor && this.isOwner()) this.listEditorOpen.set(true);
+      const section = this.list()?.sections.find(({ entries }) => entries.some(({ id }) => id === entryToOpen));
+      if (section && entryToOpen) this.openEntry(section.id, entryToOpen);
     });
   }
 

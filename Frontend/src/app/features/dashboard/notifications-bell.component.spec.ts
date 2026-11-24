@@ -77,6 +77,8 @@ describe('NotificationsBellComponent', () => {
       notification({ id: '7', area: 'objectives', kind: 'objective.contribution', title: 'Courir', count: 2 }),
       notification({ id: '8', area: 'objectives', kind: 'objective.completed', title: 'Courir', actor: null }),
       notification({ id: '9', area: 'objectives', kind: 'objective.comment', title: 'Courir', actor: null }),
+      notification({ id: '10', kind: 'list.comment', itemIds: ['milk'] }),
+      notification({ id: '11', kind: 'list.comment', itemIds: ['milk', 'bread'], count: 4 }),
     ]);
     open();
 
@@ -91,6 +93,8 @@ describe('NotificationsBellComponent', () => {
       '« Courir » est terminé.',
       // An account since deleted.
       'Quelqu’un a commenté « Courir ».',
+      'Bob Martin a écrit sur un élément de « Courses ».',
+      '4 messages sur les éléments de « Courses », le dernier de Bob Martin.',
     ]);
     expect(rows().map((row) => row.querySelector('small')?.textContent)).toEqual(
       expect.arrayContaining(['il y a 5 minutes', 'il y a 2 heures', 'hier']),

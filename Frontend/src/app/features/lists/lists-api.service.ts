@@ -1,13 +1,17 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
+  AddEntryCommentRequest,
   AddListMemberRequest,
   CreateEntryRequest,
   CreateListRequest,
   CreateSectionRequest,
+  FollowEntryRequest,
   HomeList,
   ListDetail,
   ListEntry,
+  ListEntryChat,
+  ListEntryComment,
   ListMember,
   ListMemberRole,
   ListReminder,
@@ -84,6 +88,23 @@ export class ListsApiService {
 
   reorderEntries(listId: string, sectionId: string, entryIds: readonly string[]): Observable<void> {
     return this.http.put<void>(`${this.lists}/${listId}/sections/${sectionId}/order`, { entryIds });
+  }
+
+  /** The entry's chat, oldest message first, and whether the user follows it. */
+  findChat(listId: string, entryId: string): Observable<ListEntryChat> {
+    return this.http.get<ListEntryChat>(`${this.lists}/${listId}/entries/${entryId}/comments`);
+  }
+
+  addComment(listId: string, entryId: string, details: AddEntryCommentRequest): Observable<ListEntryComment> {
+    return this.http.post<ListEntryComment>(`${this.lists}/${listId}/entries/${entryId}/comments`, details);
+  }
+
+  removeComment(listId: string, entryId: string, commentId: string): Observable<void> {
+    return this.http.delete<void>(`${this.lists}/${listId}/entries/${entryId}/comments/${commentId}`);
+  }
+
+  setFollowing(listId: string, entryId: string, details: FollowEntryRequest): Observable<void> {
+    return this.http.put<void>(`${this.lists}/${listId}/entries/${entryId}/following`, details);
   }
 
   addMember(listId: string, details: AddListMemberRequest): Observable<ListMember> {

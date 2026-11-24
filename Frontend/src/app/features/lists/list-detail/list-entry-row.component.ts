@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { TranslocoPipe } from '@jsverse/transloco';
 import type { ListEntry } from '@plano/common';
+import { CountPipe } from '../../../core/i18n/translate';
 import { NewsDotComponent } from '../../../shared/ui/news-dot.component';
 import { SwipeToDelete } from '../../../shared/ui/swipe-to-delete';
 
@@ -10,7 +11,7 @@ import { SwipeToDelete } from '../../../shared/ui/swipe-to-delete';
  */
 @Component({
   selector: 'app-list-entry-row',
-  imports: [NewsDotComponent, TranslocoPipe],
+  imports: [CountPipe, NewsDotComponent, TranslocoPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="entry-shell" [class.revealed]="offset() < 0">
@@ -52,6 +53,12 @@ import { SwipeToDelete } from '../../../shared/ui/swipe-to-delete';
         <!-- Its click bubbles to the row, which opens the entry (or swallows it after a swipe). -->
         <button class="entry-name" type="button">
           {{ entry().name }}
+          @if (entry().commentCount) {
+            <span class="entry-chat" role="img" [attr.aria-label]="'lists.row.messages' | count: entry().commentCount">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14v10H10l-4 4v-4H5z" /></svg>
+              <span aria-hidden="true">{{ entry().commentCount }}</span>
+            </span>
+          }
           @if (isNew()) {
             <app-news-dot />
           }
@@ -84,6 +91,8 @@ import { SwipeToDelete } from '../../../shared/ui/swipe-to-delete';
     .entry.done .entry-toggle i::after { width: .55rem; height: .3rem; border-bottom: 2px solid white; border-left: 2px solid white; content: ''; transform: translateY(-.1rem) rotate(-45deg); }
     .entry.highlighted .entry-toggle i { border-color: #ff9d72; }
     .entry-name app-news-dot { margin-left: .35rem; }
+    .entry-chat { display: inline-flex; gap: .15rem; align-items: center; margin-left: .45rem; color: var(--color-text-muted); font-size: .68rem; font-weight: 650; vertical-align: middle; }
+    .entry-chat svg { width: .85rem; height: .85rem; fill: none; stroke: currentColor; stroke-linejoin: round; stroke-width: 2; }
     .entry-name { min-height: 2.6rem; padding: 0; border: 0; background: transparent; color: inherit; cursor: pointer; font: inherit; font-size: .8rem; font-weight: 550; text-align: left; }
     .entry.done .entry-name { color: var(--color-text-muted); text-decoration: line-through; }
   `,

@@ -37,3 +37,6 @@
 .section-summary span { color: var(--color-text-muted); font-size: .78rem; font-weight: 650; }
 .section-summary b { font-size: 1.75rem; }
 .empty-state { margin: 0; padding: 2rem 1.55rem; color: var(--color-text-muted); font-size: .85rem; text-align: center; }
+
+/* Only groups the page so a covering panel can make it inert: it lays out nothing. */
+.list-page { display: contents; }

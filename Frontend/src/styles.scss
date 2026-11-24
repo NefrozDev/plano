@@ -617,6 +617,9 @@ app-list-detail .detail-field small { grid-column: 2; color: var(--color-text-mu
 app-list-detail .detail-field input { max-width: 10rem; border: 0; outline: 0; background: transparent; color: #697386; font: inherit; font-size: .76rem; text-align: right; }
 app-list-detail .detail-notes { display: grid; gap: .65rem; padding: 1rem 1.25rem; }
 app-list-detail .detail-notes textarea { width: 100%; padding: 0; border: 0; outline: 0; color: var(--color-text); font: inherit; font-size: .8rem; resize: none; }
+/* Borderless at rest, so the keyboard focus needs its own ring. */
+app-list-detail .detail-field input:focus-visible,
+app-list-detail .detail-notes textarea:focus-visible { border-radius: .3rem; outline: 2px solid var(--color-primary); outline-offset: 2px; }
 
 app-list-detail .sharing-panel { position: absolute; z-index: 50; inset: 0; display: flex; min-height: 0; flex-direction: column; background: white; }
 app-list-detail .sharing-panel > header { display: grid; grid-template-columns: 2.5rem 1fr 2.5rem; align-items: center; padding: calc(1.35rem + env(safe-area-inset-top)) 1rem .8rem; border-bottom: 1px solid #EEF0F4; }

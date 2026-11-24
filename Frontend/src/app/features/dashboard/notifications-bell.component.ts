@@ -13,6 +13,7 @@ const MESSAGE_KEYS: Readonly<Record<NotificationKind, { one: string; many?: stri
   'friend.accepted': { one: 'notifications.friendAccepted' },
   'list.invited': { one: 'notifications.items.listInvited' },
   'list.entries': { one: 'notifications.items.listEntries', many: 'notifications.items.listEntriesMany' },
+  'list.comment': { one: 'notifications.items.listComment', many: 'notifications.items.listCommentMany' },
   'objective.invited': { one: 'notifications.objectiveInvited' },
   'objective.contribution': {
     one: 'notifications.objectiveContribution',

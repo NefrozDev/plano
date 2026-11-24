@@ -1,3 +1,5 @@
+<!-- Out of reach while a full-screen panel covers it, or Tab would wander behind it. -->
+<div class="list-page" [inert]="covered()">
 <header class="detail-header">
   <a class="icon-button" routerLink="/lists" [attr.aria-label]="'lists.backToLists' | transloco">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7" /></svg>
@@ -189,6 +191,7 @@
 }
 
 <app-bottom-nav active="lists" />
+</div>
 
 @if (list(); as list) {
   @if (listEditorOpen()) {
@@ -209,6 +212,8 @@
   @if (activeEntry(); as active) {
     <app-list-entry-details
       [entry]="active.entry"
+      [listId]="list.id"
+      [isOwner]="isOwner()"
       [listTitle]="list.name"
       [sectionName]="active.section.name"
       [members]="list.members"

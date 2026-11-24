@@ -76,6 +76,15 @@ export const screens: Screen[] = [
       await expect(page.getByRole('textbox', { name: 'Nom de la section' })).toBeFocused();
     },
   },
+  // A chat notification opens its entry from the address.
+  {
+    name: 'list, chatting on an entry',
+    url: '/lists/list-1?entry=milk',
+    act: async (page) => {
+      await expect(page.getByRole('heading', { name: 'Discussion' })).toBeVisible();
+      await expect(page.getByText('Demi-écrémé, en bouteille de verre.')).toBeVisible();
+    },
+  },
   { name: 'list not found', url: '/lists/nope' },
   { name: 'settings', url: '/settings' },
   { name: 'social', url: '/social' },

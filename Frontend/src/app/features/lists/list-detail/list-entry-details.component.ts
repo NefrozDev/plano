@@ -4,14 +4,16 @@ import type { ListEntry, ListMember, UpdateEntryRequest } from '@plano/common';
 import { formatLocale } from '../../../core/i18n/translate';
 import { AutoGrowDirective } from '../../../shared/ui/auto-grow.directive';
 import { CommitOnEnterDirective } from '../../../shared/ui/commit-on-enter.directive';
+import { ListEntryChatComponent } from './list-entry-chat.component';
 
 /**
  * Full-screen editor of one entry. Text fields are saved when they lose focus
- * (`change`), not on every keystroke; viewers see the fields disabled.
+ * (`change`), not on every keystroke; viewers see the fields disabled but can
+ * still talk in the entry's chat.
  */
 @Component({
   selector: 'app-list-entry-details',
-  imports: [TranslocoPipe, AutoGrowDirective, CommitOnEnterDirective],
+  imports: [TranslocoPipe, AutoGrowDirective, CommitOnEnterDirective, ListEntryChatComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <section class="entry-details" aria-labelledby="entry-details-title">
@@ -28,6 +30,7 @@ import { CommitOnEnterDirective } from '../../../shared/ui/commit-on-enter.direc
             class="details-toggle"
             type="button"
             [class.done]="entry().done"
+            [attr.aria-label]="(entry().done ? 'lists.row.markUndone' : 'lists.row.markDone') | transloco: { name: entry().name }"
             [attr.aria-pressed]="entry().done"
             [disabled]="readonly()"
             (click)="entryChange.emit({ done: !entry().done })"
@@ -79,8 +82,10 @@ import { CommitOnEnterDirective } from '../../../shared/ui/commit-on-enter.direc
           </label>
           <label class="detail-notes">
             <span>{{ 'lists.entry.notes' | transloco }}</span>
+            <!-- A short note: it grows with what is written, the talk goes in the chat below. -->
             <textarea
-              rows="5"
+              appAutoGrow
+              rows="1"
               maxlength="2000"
               [placeholder]="'lists.entry.notesPlaceholder' | transloco"
               [value]="entry().notes"
@@ -89,6 +94,13 @@ import { CommitOnEnterDirective } from '../../../shared/ui/commit-on-enter.direc
             ></textarea>
           </label>
         </section>
+
+        <app-list-entry-chat
+          [listId]="listId()"
+          [entryId]="entry().id"
+          [commentCount]="entry().commentCount"
+          [isOwner]="isOwner()"
+        />
       </div>
     </section>
   `,
@@ -96,6 +108,9 @@ import { CommitOnEnterDirective } from '../../../shared/ui/commit-on-enter.direc
 })
 export class ListEntryDetailsComponent {
   readonly entry = input.required<ListEntry>();
+  readonly listId = input.required<string>();
+  /** The list's owner, who can remove any message of the chat. */
+  readonly isOwner = input(false);
   readonly listTitle = input.required<string>();
   readonly sectionName = input.required<string>();
   /** People the entry can be assigned to. */

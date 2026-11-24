@@ -58,6 +58,7 @@ describe('ListDetailComponent', () => {
     return element;
   }
 
+  const MILK_CHAT = '/api/v1/lists/list-1/entries/milk/comments';
   const entryNames = (sectionIndex = 0) => component.sectionViews()[sectionIndex].entries.map(({ name }) => name);
 
   afterEach(() => http.verify());
@@ -377,6 +378,7 @@ describe('ListDetailComponent', () => {
     await render();
 
     expect(component.selected()).toEqual({ sectionId: 'fresh', entryId: 'milk' });
+    http.expectOne(MILK_CHAT).flush({ comments: [], following: true });
     const options = Array.from(element.querySelectorAll('.entry-details select option')).map((option) => option.textContent);
     expect(options).toEqual(['Non assigné', 'Ada Lovelace', 'Bob Martin']);
 
@@ -384,6 +386,43 @@ describe('ListDetailComponent', () => {
     http.expectOne('/api/v1/lists/list-1/entries/milk').flush(entry('milk', 'Lait', { notes: 'Demi-écrémé' }));
     await render();
     expect(component.activeEntry()?.entry.notes).toBe('Demi-écrémé');
+  });
+
+  it('opens the entry named in the address, as a chat notification leads there', async () => {
+    await create({ query: { entry: 'milk' } });
+
+    expect(component.selected()).toEqual({ sectionId: 'fresh', entryId: 'milk' });
+    const chat = http.expectOne(MILK_CHAT);
+    expect(chat.request.method).toBe('GET');
+    chat.flush({ comments: [], following: true });
+    await render();
+    expect(element.querySelector('.entry-details h2')?.textContent).toContain('Détail d’un élément');
+  });
+
+  it('puts the list out of reach while an entry covers it, and back once closed', async () => {
+    await create();
+    const page = element.querySelector('.list-page') as HTMLElement;
+    expect(page.inert).toBe(false);
+
+    (element.querySelector('.entry-name') as HTMLButtonElement).click();
+    await render();
+    http.expectOne(MILK_CHAT).flush({ comments: [], following: true });
+
+    expect(page.inert).toBe(true);
+    // The panel itself stays usable.
+    expect((element.querySelector('.entry-details') as HTMLElement).closest('[inert]')).toBeNull();
+
+    (element.querySelector('.entry-details > header button') as HTMLButtonElement).click();
+    await render();
+    expect(page.inert).toBe(false);
+  });
+
+  it('opens no entry for an id the list does not hold', async () => {
+    await create({ query: { entry: 'gone' } });
+
+    expect(component.selected()).toBeNull();
+    expect(element.querySelector('.entry-details')).toBeNull();
+    http.expectNone((request) => request.url.includes('/comments'));
   });
 
   it('styles the entry name as a text field while it is being edited', async () => {
@@ -394,6 +433,7 @@ describe('ListDetailComponent', () => {
     try {
       (element.querySelector('.entry-name') as HTMLButtonElement).click();
       await render();
+      http.expectOne(MILK_CHAT).flush({ comments: [], following: true });
       const input = element.querySelector('.entry-name-editor textarea') as HTMLTextAreaElement;
       const look = () => {
         const style = getComputedStyle(input);

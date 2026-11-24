@@ -83,6 +83,8 @@
       "listInvited": "{{name}} heeft de lijst “{{title}}” met je gedeeld.",
       "listEntries": "{{name}} heeft een item toegevoegd aan “{{title}}”.",
       "listEntriesMany": "{{count}} items toegevoegd aan “{{title}}”, het laatste door {{name}}.",
+      "listComment": "{{name}} schreef over een item van ‘{{title}}’.",
+      "listCommentMany": "{{count}} berichten over items van ‘{{title}}’, het laatste van {{name}}.",
       "contributionMany": "{{count}} bijdragen aan “{{title}}”, de laatste van {{name}}.",
       "commentMany": "{{count}} reacties op “{{title}}”, de laatste van {{name}}.",
       "agendaInvited": "{{name}} nodigt je uit voor “{{title}}”.",
@@ -195,7 +197,9 @@
       "shareWithContactsOnly": "Je kunt een lijst alleen delen met je vrienden en de leden van je groepen.",
       "alreadyMember": "Deze persoon heeft al toegang tot de lijst.",
       "ownerOnlyRemovesMembers": "Alleen de eigenaar van de lijst kan een lid verwijderen.",
-      "memberNotFound": "Deze persoon heeft geen toegang tot de lijst."
+      "memberNotFound": "Deze persoon heeft geen toegang tot de lijst.",
+      "commentNotFound": "Dit bericht bestaat niet meer.",
+      "ownCommentsOnly": "Je kunt alleen je eigen berichten verwijderen."
     },
     "notifications": {
       "notFound": "Deze melding bestaat niet meer."
@@ -688,13 +692,30 @@
       "unassigned": "Niet toegewezen",
       "reminder": "Herinnering",
       "notes": "Notities",
-      "notesPlaceholder": "Een notitie toevoegen…"
+      "notesPlaceholder": "Een notitie toevoegen…",
+      "chat": {
+        "heading": "Gesprek",
+        "follow": "Volgen",
+        "followingHint": "Je krijgt een melding bij elk nieuw bericht.",
+        "notFollowingHint": "Je krijgt geen melding van nieuwe berichten.",
+        "you": "Jij",
+        "yourMessage": "Je bericht",
+        "writeMessage": "Schrijf een bericht…",
+        "send": "Bericht versturen",
+        "deleteMessage": "Bericht verwijderen",
+        "empty": "Nog geen berichten. Stel een vraag of laat een woordje achter.",
+        "failed": "Het bericht kon niet worden verstuurd. Probeer het opnieuw."
+      }
     },
     "row": {
       "delete": "{{name}} definitief verwijderen",
       "markDone": "{{name}} als klaar markeren",
       "markUndone": "{{name}} als niet klaar markeren",
-      "move": "{{name}} verplaatsen"
+      "move": "{{name}} verplaatsen",
+      "messages": {
+        "one": "{{count}} bericht",
+        "other": "{{count}} berichten"
+      }
     },
     "section": {
       "delete": "De sectie {{name}} verwijderen",

@@ -4,16 +4,22 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { userEvent } from 'vitest/browser';
 import type { UpdateEntryRequest } from '@plano/common';
 import { MEMBER_ID, entry, listDetail } from '../testing/lists-fixtures';
+import { HttpTestingController } from '@angular/common/http/testing';
+import { providePlanoTesting } from '../../../testing/plano-testing';
 import { ListEntryDetailsComponent } from './list-entry-details.component';
 
 describe('ListEntryDetailsComponent', () => {
   let fixture: ComponentFixture<ListEntryDetailsComponent>;
   let element: HTMLElement;
   let changes: UpdateEntryRequest[];
+  let http: HttpTestingController;
 
   beforeEach(() => {
+    TestBed.configureTestingModule({ providers: providePlanoTesting() });
+    http = TestBed.inject(HttpTestingController);
     fixture = TestBed.createComponent(ListEntryDetailsComponent);
     fixture.componentRef.setInput('entry', entry('milk', 'Lait', { assignedTo: MEMBER_ID }));
+    fixture.componentRef.setInput('listId', 'list-1');
     fixture.componentRef.setInput('listTitle', 'Courses');
     fixture.componentRef.setInput('sectionName', 'Produits frais');
     fixture.componentRef.setInput('members', listDetail().members);
@@ -93,13 +99,37 @@ describe('ListEntryDetailsComponent', () => {
     expect(name.value).toBe('Lait');
   });
 
-  it('disables every field for viewers', () => {
+  it('disables every field for viewers, but lets them talk in the chat', () => {
     fixture.componentRef.setInput('readonly', true);
     fixture.detectChanges();
 
-    const controls = Array.from(element.querySelectorAll<HTMLInputElement>('input, select, textarea, .details-toggle'));
+    const controls = Array.from(
+      element.querySelectorAll<HTMLInputElement>(
+        '.entry-name-editor textarea, .details-toggle, .detail-fields :is(input, select, textarea)',
+      ),
+    );
     expect(controls.length).toBe(5);
     expect(controls.every((control) => control.disabled)).toBe(true);
+    expect(field<HTMLTextAreaElement>('app-list-entry-chat textarea').disabled).toBe(false);
+  });
+
+  it('keeps the notes short, growing with their text', () => {
+    const notes = field<HTMLTextAreaElement>('.detail-notes textarea');
+    expect(notes.rows).toBe(1);
+    const empty = notes.getBoundingClientRect().height;
+    notes.value = ['Une ligne', 'une autre', 'et une troisième'].join('\n');
+    notes.dispatchEvent(new Event('input'));
+
+    expect(notes.getBoundingClientRect().height).toBeGreaterThan(empty);
+  });
+
+  it('opens the chat of this entry, under the fields', () => {
+    const request = http.expectOne('/api/v1/lists/list-1/entries/milk/comments');
+    expect(request.request.method).toBe('GET');
+    request.flush({ comments: [], following: true });
+
+    const chat = field('app-list-entry-chat');
+    expect(field('.detail-fields').compareDocumentPosition(chat) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });
 
@@ -108,6 +138,7 @@ describe('ListEntryDetailsComponent', () => {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `<app-list-entry-details
     [entry]="entry"
+    listId="list-1"
     listTitle="Courses"
     sectionName="Produits frais"
     [members]="members"
@@ -122,6 +153,7 @@ class EntryDetailsHostComponent {
 
 describe('ListEntryDetailsComponent in a parent template', () => {
   it('hands the parent only update requests, never the bubbling DOM change events', () => {
+    TestBed.configureTestingModule({ providers: providePlanoTesting() });
     const fixture = TestBed.createComponent(EntryDetailsHostComponent);
     fixture.detectChanges();
     const assignee = (fixture.nativeElement as HTMLElement).querySelector('select') as HTMLSelectElement;

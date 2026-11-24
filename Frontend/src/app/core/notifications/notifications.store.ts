@@ -18,11 +18,18 @@ import { LiveUpdatesService } from '../live/live-updates.service';
 
 const NO_UNREAD: Readonly<Record<NotificationArea, number>> = { friends: 0, lists: 0, objectives: 0, agenda: 0 };
 
-/** Where a notification leads: the list, the objective, the event, or the friends of the Social tab. */
-export function notificationLink(notification: NotificationEntry): { commands: string[] } {
+/**
+ * Where a notification leads: the list, the objective, the event, or the friends
+ * of the Social tab. A message in an entry's chat opens that entry (the latest one).
+ */
+export function notificationLink(notification: NotificationEntry): { commands: string[]; queryParams?: Record<string, string> } {
   switch (notification.area) {
-    case 'lists':
-      return { commands: ['/lists', notification.targetId] };
+    case 'lists': {
+      const entry = notification.kind === 'list.comment' ? notification.itemIds.at(-1) : undefined;
+      return entry
+        ? { commands: ['/lists', notification.targetId], queryParams: { entry } }
+        : { commands: ['/lists', notification.targetId] };
+    }
     case 'objectives':
       return { commands: ['/objectives', notification.targetId] };
     case 'friends':
@@ -179,7 +186,8 @@ export class NotificationsStore {
       }));
       void firstValueFrom(this.http.post<void>(`${this.url}/${notification.id}/read`, {})).catch(() => this.load());
     }
-    await this.router.navigate(notificationLink(notification).commands);
+    const { commands, queryParams } = notificationLink(notification);
+    await (queryParams ? this.router.navigate(commands, { queryParams }) : this.router.navigate(commands));
   }
 }
 

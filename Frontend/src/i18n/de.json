@@ -83,6 +83,8 @@
       "listInvited": "{{name}} hat die Liste „{{title}}“ mit dir geteilt.",
       "listEntries": "{{name}} hat einen Eintrag zu „{{title}}“ hinzugefügt.",
       "listEntriesMany": "{{count}} Einträge zu „{{title}}“ hinzugefügt, der letzte von {{name}}.",
+      "listComment": "{{name}} hat zu einem Eintrag von „{{title}}“ geschrieben.",
+      "listCommentMany": "{{count}} Nachrichten zu Einträgen von „{{title}}“, die letzte von {{name}}.",
       "contributionMany": "{{count}} Beiträge zu „{{title}}“, der letzte von {{name}}.",
       "commentMany": "{{count}} Kommentare zu „{{title}}“, der letzte von {{name}}.",
       "agendaInvited": "{{name}} hat dich zu „{{title}}“ eingeladen.",
@@ -195,7 +197,9 @@
       "shareWithContactsOnly": "Du kannst eine Liste nur mit deinen Freunden und den Mitgliedern deiner Gruppen teilen.",
       "alreadyMember": "Diese Person hat bereits Zugriff auf die Liste.",
       "ownerOnlyRemovesMembers": "Nur der Eigentümer der Liste kann ein Mitglied entfernen.",
-      "memberNotFound": "Diese Person hat keinen Zugriff auf die Liste."
+      "memberNotFound": "Diese Person hat keinen Zugriff auf die Liste.",
+      "commentNotFound": "Diese Nachricht gibt es nicht mehr.",
+      "ownCommentsOnly": "Du kannst nur deine eigenen Nachrichten löschen."
     },
     "notifications": {
       "notFound": "Diese Benachrichtigung gibt es nicht mehr."
@@ -688,13 +692,30 @@
       "unassigned": "Nicht zugewiesen",
       "reminder": "Erinnerung",
       "notes": "Notizen",
-      "notesPlaceholder": "Notiz hinzufügen…"
+      "notesPlaceholder": "Notiz hinzufügen…",
+      "chat": {
+        "heading": "Unterhaltung",
+        "follow": "Folgen",
+        "followingHint": "Du wirst über jede neue Nachricht benachrichtigt.",
+        "notFollowingHint": "Du wirst nicht über neue Nachrichten benachrichtigt.",
+        "you": "Du",
+        "yourMessage": "Deine Nachricht",
+        "writeMessage": "Nachricht schreiben…",
+        "send": "Nachricht senden",
+        "deleteMessage": "Nachricht löschen",
+        "empty": "Noch keine Nachrichten. Stell eine Frage oder hinterlass eine Notiz.",
+        "failed": "Die Nachricht konnte nicht gesendet werden. Versuch es erneut."
+      }
     },
     "row": {
       "delete": "{{name}} endgültig löschen",
       "markDone": "{{name}} als erledigt markieren",
       "markUndone": "{{name}} als nicht erledigt markieren",
-      "move": "{{name}} verschieben"
+      "move": "{{name}} verschieben",
+      "messages": {
+        "one": "{{count}} Nachricht",
+        "other": "{{count}} Nachrichten"
+      }
     },
     "section": {
       "delete": "Abschnitt {{name}} löschen",

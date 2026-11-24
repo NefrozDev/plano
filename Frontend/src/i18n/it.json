@@ -83,6 +83,8 @@
       "listInvited": "{{name}} ha condiviso con te la lista «{{title}}».",
       "listEntries": "{{name}} ha aggiunto un elemento a «{{title}}».",
       "listEntriesMany": "{{count}} elementi aggiunti a «{{title}}», l’ultimo da {{name}}.",
+      "listComment": "{{name}} ha scritto su un elemento di «{{title}}».",
+      "listCommentMany": "{{count}} messaggi sugli elementi di «{{title}}», l’ultimo di {{name}}.",
       "contributionMany": "{{count}} contributi a «{{title}}», l’ultimo di {{name}}.",
       "commentMany": "{{count}} commenti su «{{title}}», l’ultimo di {{name}}.",
       "agendaInvited": "{{name}} ti ha invitato a «{{title}}».",
@@ -195,7 +197,9 @@
       "shareWithContactsOnly": "Puoi condividere una lista solo con i tuoi amici e i membri dei tuoi gruppi.",
       "alreadyMember": "Questa persona ha già accesso alla lista.",
       "ownerOnlyRemovesMembers": "Solo il proprietario della lista può rimuovere un membro.",
-      "memberNotFound": "Questa persona non ha accesso alla lista."
+      "memberNotFound": "Questa persona non ha accesso alla lista.",
+      "commentNotFound": "Questo messaggio non esiste più.",
+      "ownCommentsOnly": "Puoi eliminare solo i tuoi messaggi."
     },
     "notifications": {
       "notFound": "Questa notifica non esiste più."
@@ -688,13 +692,30 @@
       "unassigned": "Non assegnato",
       "reminder": "Promemoria",
       "notes": "Note",
-      "notesPlaceholder": "Aggiungi una nota…"
+      "notesPlaceholder": "Aggiungi una nota…",
+      "chat": {
+        "heading": "Conversazione",
+        "follow": "Segui",
+        "followingHint": "Ricevi una notifica per ogni nuovo messaggio.",
+        "notFollowingHint": "Non ricevi notifiche dei nuovi messaggi.",
+        "you": "Tu",
+        "yourMessage": "Il tuo messaggio",
+        "writeMessage": "Scrivi un messaggio…",
+        "send": "Invia il messaggio",
+        "deleteMessage": "Elimina il messaggio",
+        "empty": "Ancora nessun messaggio. Fai una domanda o lascia una nota.",
+        "failed": "Impossibile inviare il messaggio. Riprova."
+      }
     },
     "row": {
       "delete": "Elimina {{name}} definitivamente",
       "markDone": "Segna {{name}} come completato",
       "markUndone": "Segna {{name}} come non completato",
-      "move": "Sposta {{name}}"
+      "move": "Sposta {{name}}",
+      "messages": {
+        "one": "{{count}} messaggio",
+        "other": "{{count}} messaggi"
+      }
     },
     "section": {
       "delete": "Elimina la sezione {{name}}",
