@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
+import { BlocksStore } from '../../../core/friends/blocks.store';
 import { GroupDetails } from '../../../core/groups/group.models';
 import { GroupsService } from '../../../core/groups/groups.service';
 import { ConfirmService } from '../../../shared/ui/confirm.service';
@@ -24,6 +25,7 @@ describe('GroupDetailComponent', () => {
   >;
   let component: GroupDetailComponent;
   let router: Router;
+  let blocks: { block: Mock };
   const group: GroupDetails = {
     id: 'group-1',
     name: 'Les Explorateurs',
@@ -61,6 +63,9 @@ describe('GroupDetailComponent', () => {
     groups.removeMember.mockReturnValue(of(undefined));
     groups.leave.mockReturnValue(of(undefined));
     groups.delete.mockReturnValue(of(undefined));
+    blocks = {
+      block: vi.fn((user: { id: string }) => Promise.resolve({ ...user, blockedAt: '2030-01-03T00:00:00Z' })),
+    };
 
     await TestBed.configureTestingModule({
       imports: [GroupDetailComponent],
@@ -72,6 +77,7 @@ describe('GroupDetailComponent', () => {
         },
         { provide: GroupsService, useValue: groups },
         { provide: AuthService, useValue: { user: () => ({ id: 'user-1' }) } },
+        { provide: BlocksStore, useValue: blocks },
       ],
     }).compileComponents();
     component = TestBed.createComponent(GroupDetailComponent).componentInstance;
@@ -357,6 +363,79 @@ describe('GroupDetailComponent', () => {
     expect(element.querySelectorAll('h1')).toHaveLength(1);
     expect(element.querySelector('h1')?.textContent).toBe(group.name);
   });
+  describe('blocking a member', () => {
+    const grace = {
+      id: 'user-2',
+      firstName: 'Grace',
+      lastName: 'Hopper',
+      username: 'grace',
+      email: 'grace@example.com',
+      role: 'member' as const,
+      joinedAt: '2030-01-02T00:00:00Z',
+      avatarVersion: null,
+    };
+    let confirm: Mock;
+    /** Lets the store promise settle, which `defer` turned into the action. */
+    const settle = () => new Promise((resolve) => setTimeout(resolve));
+
+    beforeEach(() => {
+      confirm = vi.spyOn(TestBed.inject(ConfirmService), 'ask').mockResolvedValue(true);
+    });
+
+    it('offers every member to block the others, never themselves', () => {
+      for (const role of ['owner', 'member'] as const) {
+        groups.get.mockReturnValue(of({ ...group, role, members: [...group.members, grace] }));
+        const fixture = TestBed.createComponent(GroupDetailComponent);
+        fixture.detectChanges();
+        const rows = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('.member-row'));
+
+        expect(rows[0].querySelector('.member-actions')).toBeNull();
+        const block = Array.from(rows[1].querySelectorAll('.member-actions button')).at(-1) as HTMLButtonElement;
+        expect(block.textContent?.trim()).toBe('Bloquer');
+        expect(block.getAttribute('aria-label')).toBe('Bloquer Grace Hopper');
+        expect(rows[1].querySelectorAll('.member-actions button')).toHaveLength(role === 'owner' ? 3 : 1);
+      }
+    });
+
+    it('blocks only once confirmed, then hides the member and says so', async () => {
+      component.group.set({ ...group, role: 'member', members: [...group.members, grace] });
+      confirm.mockResolvedValueOnce(false);
+      await component.blockMember(grace);
+      expect(confirm).toHaveBeenCalledExactlyOnceWith({
+        heading: 'Bloquer Grace Hopper ?',
+        message: expect.stringContaining('Dans vos groupes communs, vous ne vous verrez plus.') as string,
+        confirmLabel: 'Bloquer',
+        tone: 'danger',
+      });
+      expect(blocks.block).not.toHaveBeenCalled();
+
+      await component.blockMember(grace);
+      await settle();
+
+      expect(blocks.block).toHaveBeenCalledExactlyOnceWith(grace);
+      expect(component.group()?.members.map(({ id }) => id)).toEqual(['user-1']);
+      expect(component.actionMessage()).toBe('Vous avez bloqué Grace Hopper.');
+      expect(component.busyAction()).toBe('');
+      // The group itself is left alone: nobody leaves it.
+      expect(groups.removeMember).not.toHaveBeenCalled();
+      expect(groups.leave).not.toHaveBeenCalled();
+    });
+
+    it('keeps the member and shows the API error when the block is refused', async () => {
+      component.group.set({ ...group, members: [...group.members, grace] });
+      blocks.block.mockRejectedValueOnce(
+        new HttpErrorResponse({ status: 400, error: { errorCode: 'blocks.cannotBlockYourself' } }),
+      );
+
+      await component.blockMember(grace);
+      await settle();
+
+      expect(component.submissionError()).toBe('Vous ne pouvez pas vous bloquer vous-même.');
+      expect(component.group()?.members).toHaveLength(2);
+      expect(component.actionMessage()).toBe('');
+    });
+  });
+
   describe('management modals', () => {
     function renderGroup(role: 'owner' | 'member') {
       groups.get.mockReturnValue(of({ ...group, role }));

@@ -135,6 +135,19 @@
       "action": "That didn’t work. Please try again."
     }
   },
+  "blocks": {
+    "heading": "Blocked people ({{count}})",
+    "block": "Block {{name}}",
+    "blockShort": "Block",
+    "unblock": "Unblock",
+    "unblockNamed": "Unblock {{name}}",
+    "confirm": {
+      "heading": "Block {{name}}?",
+      "message": "You will no longer be friends or contacts: this person won’t be able to find you, send you a friend request or invite you, and what you share with each other will no longer be accessible. In groups you share, you won’t see each other. They won’t be told."
+    },
+    "done": "You blocked {{name}}.",
+    "undone": "You unblocked {{name}}."
+  },
   "participants": {
     "title": "Participants",
     "cancel": "Cancel",
@@ -161,6 +174,10 @@
       "guestsMustBeContacts": "Only your contacts can be invited.",
       "tooManyEvents": "Your calendar already holds 5,000 events, the maximum.",
       "endBeforeStart": "The event can’t end before it starts."
+    },
+    "blocks": {
+      "cannotBlockYourself": "You can’t block yourself.",
+      "notBlocked": "This person isn’t blocked."
     },
     "friends": {
       "cannotAddYourself": "You can’t add yourself.",

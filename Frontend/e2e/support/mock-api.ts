@@ -4,6 +4,7 @@ import {
   DEFAULT_AGENDA_USER_SETTINGS,
   DEFAULT_OBJECTIVE_USER_SETTINGS,
   type AgendaEventView,
+  type BlockedUser,
   type Friend,
   type FriendRequests,
   type HomeList,
@@ -90,6 +91,18 @@ const friends: Friend[] = [
     lastName: 'Martin',
     avatarVersion: null,
     since: '2026-09-02T08:00:00Z',
+  },
+];
+
+/** Someone the user blocked: the Social tab lists them under its friends. */
+const blocked: BlockedUser[] = [
+  {
+    id: 'user-zoe',
+    username: 'zoe',
+    firstName: 'Zoé',
+    lastName: 'Lambert',
+    avatarVersion: null,
+    blockedAt: '2026-10-05T08:00:00Z',
   },
 ];
 
@@ -271,6 +284,7 @@ export async function mockApi(
         ? { incoming: [], outgoing: [] }
         : friendRequests,
       '/friends/search': [],
+      '/blocks': empty ? [] : blocked,
       '/contacts': empty ? [] : CONTACTS,
       '/groups': empty ? [] : groups,
       '/agenda/events': empty ? [] : agendaEvents(),

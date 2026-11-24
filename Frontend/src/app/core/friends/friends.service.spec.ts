@@ -59,4 +59,22 @@ describe('FriendsService', () => {
     expect(request.request.method).toBe('DELETE');
     request.flush(null);
   });
+
+  it('lists, blocks and unblocks people', () => {
+    friends.blocked().subscribe();
+    let request = http.expectOne('/api/v1/blocks');
+    expect(request.request.method).toBe('GET');
+    request.flush([]);
+
+    friends.block('user-2').subscribe();
+    request = http.expectOne('/api/v1/blocks/user-2');
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toBeNull();
+    request.flush({});
+
+    friends.unblock('user-2').subscribe();
+    request = http.expectOne('/api/v1/blocks/user-2');
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null);
+  });
 });

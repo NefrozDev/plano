@@ -135,6 +135,19 @@
       "action": "Das hat nicht geklappt. Bitte versuche es erneut."
     }
   },
+  "blocks": {
+    "heading": "Blockierte Personen ({{count}})",
+    "block": "{{name}} blockieren",
+    "blockShort": "Blockieren",
+    "unblock": "Freigeben",
+    "unblockNamed": "{{name}} freigeben",
+    "confirm": {
+      "heading": "{{name}} blockieren?",
+      "message": "Ihr seid dann keine Freunde oder Kontakte mehr: Diese Person kann dich nicht mehr finden, dir keine Freundschaftsanfrage senden und dich nicht einladen, und was ihr miteinander teilt, ist nicht mehr zugänglich. In euren gemeinsamen Gruppen seht ihr euch nicht mehr. Sie wird nicht benachrichtigt."
+    },
+    "done": "Du hast {{name}} blockiert.",
+    "undone": "Du hast {{name}} freigegeben."
+  },
   "participants": {
     "title": "Teilnehmende",
     "cancel": "Abbrechen",
@@ -161,6 +174,10 @@
       "guestsMustBeContacts": "Nur deine Kontakte können eingeladen werden.",
       "tooManyEvents": "Dein Kalender enthält bereits 5.000 Termine, das Maximum.",
       "endBeforeStart": "Der Termin kann nicht enden, bevor er beginnt."
+    },
+    "blocks": {
+      "cannotBlockYourself": "Du kannst dich nicht selbst blockieren.",
+      "notBlocked": "Diese Person ist nicht blockiert."
     },
     "friends": {
       "cannotAddYourself": "Du kannst dich nicht selbst hinzufügen.",

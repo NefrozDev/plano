@@ -135,6 +135,19 @@
       "action": "Dat is mislukt. Probeer het opnieuw."
     }
   },
+  "blocks": {
+    "heading": "Geblokkeerde personen ({{count}})",
+    "block": "{{name}} blokkeren",
+    "blockShort": "Blokkeren",
+    "unblock": "Deblokkeren",
+    "unblockNamed": "{{name}} deblokkeren",
+    "confirm": {
+      "heading": "{{name}} blokkeren?",
+      "message": "Jullie zijn dan geen vrienden of contacten meer: deze persoon kan je niet meer vinden, je geen vriendschapsverzoek sturen en je niet uitnodigen, en wat jullie met elkaar delen is niet meer toegankelijk. In jullie gemeenschappelijke groepen zien jullie elkaar niet meer. Deze persoon krijgt hier geen bericht over."
+    },
+    "done": "Je hebt {{name}} geblokkeerd.",
+    "undone": "Je hebt {{name}} gedeblokkeerd."
+  },
   "participants": {
     "title": "Deelnemers",
     "cancel": "Annuleren",
@@ -161,6 +174,10 @@
       "guestsMustBeContacts": "Alleen je contacten kunnen worden uitgenodigd.",
       "tooManyEvents": "Je agenda bevat al 5.000 afspraken, het maximum.",
       "endBeforeStart": "De afspraak kan niet eindigen voordat ze begint."
+    },
+    "blocks": {
+      "cannotBlockYourself": "Je kunt jezelf niet blokkeren.",
+      "notBlocked": "Deze persoon is niet geblokkeerd."
     },
     "friends": {
       "cannotAddYourself": "Je kunt jezelf niet toevoegen.",

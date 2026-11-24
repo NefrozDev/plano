@@ -2,7 +2,8 @@ import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, Signal, inject,
 import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
 import { TranslocoPipe, TranslocoService } from '@jsverse/transloco';
 import type { Friend, FriendRequests, PublicUser, UserSearchResult } from '@plano/common';
-import { Observable, catchError, debounceTime, distinctUntilChanged, firstValueFrom, map, of, switchMap } from 'rxjs';
+import { Observable, catchError, debounceTime, defer, distinctUntilChanged, firstValueFrom, map, of, switchMap } from 'rxjs';
+import { BlocksStore } from '../../core/friends/blocks.store';
 import { FriendNotificationsService } from '../../core/friends/friend-notifications.service';
 import { readNotificationsWhileOpen } from '../../core/notifications/notifications.store';
 import { FriendsService, MIN_SEARCH_LENGTH } from '../../core/friends/friends.service';
@@ -15,7 +16,7 @@ import { UserAvatarComponent } from '../../shared/ui/user-avatar.component';
 /** Waits for a pause in typing before asking the API. */
 const SEARCH_DEBOUNCE_MS = 300;
 
-/** Friends section of the Social tab: requests, username search and the friends list. */
+/** Friends section of the Social tab: requests, username search, the friends list and blocked people. */
 @Component({
   selector: 'app-friends-panel',
   imports: [NewsDotComponent, SearchFieldComponent, ToastComponent, TranslocoPipe, UserAvatarComponent],
@@ -29,6 +30,7 @@ export class FriendsPanelComponent implements OnInit {
   private readonly transloco = inject(TranslocoService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly notifications = inject(FriendNotificationsService);
+  private readonly blocks = inject(BlocksStore);
 
   readonly friends = signal<readonly Friend[]>([]);
   readonly requests = signal<FriendRequests>({ incoming: [], outgoing: [] });
@@ -39,6 +41,9 @@ export class FriendsPanelComponent implements OnInit {
   readonly busy = signal('');
   /** Translation key of the last error, empty when none. */
   readonly error = signal('');
+  /** What the last block or unblock did, already translated; empty when none. */
+  readonly notice = signal('');
+  readonly blocked = this.blocks.blocked;
   /** People whose request or acceptance the user had not seen yet, marked while the panel is open. */
   readonly news: Signal<ReadonlySet<string>>;
 
@@ -110,10 +115,40 @@ export class FriendsPanelComponent implements OnInit {
     await this.run(friend.id, this.friendsApi.removeFriend(friend.id), () => this.setRelation(friend.id, 'none'));
   }
 
-  /** One action at a time; every success reloads friends and requests, both sides may have changed. */
+  /** Asks first: blocking ends the friendship and revokes what the two share. */
+  async block(user: PublicUser): Promise<void> {
+    const name = this.name(user);
+    const confirmed = await this.confirm.ask({
+      heading: this.transloco.translate('blocks.confirm.heading', { name }),
+      message: this.transloco.translate('blocks.confirm.message'),
+      confirmLabel: this.transloco.translate('blocks.blockShort'),
+      tone: 'danger',
+    });
+    if (!confirmed) return;
+    await this.run(
+      user.id,
+      defer(() => this.blocks.block(user)),
+      () => {
+        // A blocked person no longer shows up in search.
+        this.results.update((results) => results?.filter(({ id }) => id !== user.id) ?? null);
+        this.notice.set(this.transloco.translate('blocks.done', { name }));
+      },
+    );
+  }
+
+  async unblock(user: PublicUser): Promise<void> {
+    await this.run(
+      user.id,
+      defer(() => this.blocks.unblock(user)),
+      () => this.notice.set(this.transloco.translate('blocks.undone', { name: this.name(user) })),
+    );
+  }
+
+  /** One action at a time; every success reloads friends, requests and blocks, both sides may have changed. */
   private async run<T>(id: string, request: Observable<T>, applied: (result: T) => void): Promise<void> {
     if (this.busy()) return;
     this.error.set('');
+    this.notice.set('');
     this.busy.set(id);
     try {
       applied(await firstValueFrom(request));
@@ -130,6 +165,7 @@ export class FriendsPanelComponent implements OnInit {
       const [friends, requests] = await Promise.all([
         firstValueFrom(this.friendsApi.list()),
         firstValueFrom(this.friendsApi.requests()),
+        this.blocks.load(),
       ]);
       this.friends.set(friends);
       this.requests.set(requests);

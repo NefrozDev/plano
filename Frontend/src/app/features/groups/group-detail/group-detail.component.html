@@ -119,22 +119,32 @@
                   <small>{{ member.email }}</small>
                 </div>
                 <span class="member-role">{{ (member.role === "owner" ? "groups.owner" : "groups.member") | transloco }}</span>
-                @if (isOwner() && member.id !== currentUserId()) {
+                @if (member.id !== currentUserId()) {
                   <div class="member-actions">
+                    @if (isOwner()) {
+                      <button
+                        type="button"
+                        [disabled]="!!busyAction()"
+                        (click)="transferOwnership(member)"
+                      >
+                        {{ 'groups.makeOwner' | transloco }}
+                      </button>
+                      <button
+                        class="danger-text"
+                        type="button"
+                        [disabled]="!!busyAction()"
+                        (click)="removeMember(member)"
+                      >
+                        {{ 'groups.remove' | transloco }}
+                      </button>
+                    }
                     <button
                       type="button"
                       [disabled]="!!busyAction()"
-                      (click)="transferOwnership(member)"
+                      [attr.aria-label]="'blocks.block' | transloco: { name: memberName(member) }"
+                      (click)="blockMember(member)"
                     >
-                      {{ 'groups.makeOwner' | transloco }}
-                    </button>
-                    <button
-                      class="danger-text"
-                      type="button"
-                      [disabled]="!!busyAction()"
-                      (click)="removeMember(member)"
-                    >
-                      {{ 'groups.remove' | transloco }}
+                      {{ 'blocks.blockShort' | transloco }}
                     </button>
                   </div>
                 }

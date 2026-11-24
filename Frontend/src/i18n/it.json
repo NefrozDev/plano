@@ -135,6 +135,19 @@
       "action": "Operazione non riuscita. Riprova."
     }
   },
+  "blocks": {
+    "heading": "Persone bloccate ({{count}})",
+    "block": "Blocca {{name}}",
+    "blockShort": "Blocca",
+    "unblock": "Sblocca",
+    "unblockNamed": "Sblocca {{name}}",
+    "confirm": {
+      "heading": "Bloccare {{name}}?",
+      "message": "Non sarete più amici né contatti: questa persona non potrà più trovarti, inviarti una richiesta di amicizia né invitarti, e ciò che condividete non sarà più accessibile. Nei vostri gruppi in comune non vi vedrete più. Non riceverà alcun avviso."
+    },
+    "done": "Hai bloccato {{name}}.",
+    "undone": "Hai sbloccato {{name}}."
+  },
   "participants": {
     "title": "Partecipanti",
     "cancel": "Annulla",
@@ -161,6 +174,10 @@
       "guestsMustBeContacts": "Puoi invitare solo i tuoi contatti.",
       "tooManyEvents": "La tua agenda contiene già 5000 eventi, il massimo.",
       "endBeforeStart": "L’evento non può finire prima di iniziare."
+    },
+    "blocks": {
+      "cannotBlockYourself": "Non puoi bloccare te stesso.",
+      "notBlocked": "Questa persona non è bloccata."
     },
     "friends": {
       "cannotAddYourself": "Non puoi aggiungere te stesso.",

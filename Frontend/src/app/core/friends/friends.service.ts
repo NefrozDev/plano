@@ -1,6 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import type {
+  BlockedUser,
   Contact,
   Friend,
   FriendRequests,
@@ -50,6 +51,20 @@ export class FriendsService {
 
   removeFriend(userId: string): Observable<void> {
     return this.http.delete<void>(`${this.friendsUrl}/${userId}`);
+  }
+
+  /** The people the user blocked, most recent first. */
+  blocked(): Observable<BlockedUser[]> {
+    return this.http.get<BlockedUser[]>(`${this.apiBase}/blocks`);
+  }
+
+  /** Ends any friendship or request with them and keeps the two apart; blocking twice changes nothing. */
+  block(userId: string): Observable<BlockedUser> {
+    return this.http.put<BlockedUser>(`${this.apiBase}/blocks/${userId}`, null);
+  }
+
+  unblock(userId: string): Observable<void> {
+    return this.http.delete<void>(`${this.apiBase}/blocks/${userId}`);
   }
 
   /** Friends and group mates: who can be invited to events and lists. */

@@ -3,7 +3,9 @@ import { ToastComponent } from '../../shared/ui/toast.component';
 import type { MockInstance } from 'vitest';
 import { HttpTestingController, TestRequest } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import type { Friend, FriendRequests, NotificationsResponse, PublicUser, UserSearchResult } from '@plano/common';
+import { signal } from '@angular/core';
+import type { BlockedUser, Friend, FriendRequests, NotificationsResponse, PublicUser, UserSearchResult } from '@plano/common';
+import { BlocksStore } from '../../core/friends/blocks.store';
 import { FriendNotificationsService } from '../../core/friends/friend-notifications.service';
 import { NotificationsStore } from '../../core/notifications/notifications.store';
 import { ConfirmService } from '../../shared/ui/confirm.service';
@@ -22,6 +24,18 @@ const bob = person('user-bob', 'Bob');
 const cyd = person('user-cyd', 'Cyd');
 const dan = person('user-dan', 'Dan');
 const friendOf = (user: PublicUser): Friend => ({ ...user, since: '2026-10-01T00:00:00.000Z' });
+const eve = person('user-eve', 'Eve');
+const blockedOf = (user: PublicUser): BlockedUser => ({ ...user, blockedAt: '2026-10-12T00:00:00.000Z' });
+
+/** The blocks store, whose requests its own spec covers: here, what the panel asks of it. */
+function fakeBlocks() {
+  return {
+    blocked: signal<readonly BlockedUser[]>([]),
+    load: vi.fn<() => Promise<void>>().mockResolvedValue(undefined),
+    block: vi.fn<(user: PublicUser) => Promise<BlockedUser>>((user) => Promise.resolve(blockedOf(user))),
+    unblock: vi.fn<(user: PublicUser) => Promise<void>>().mockResolvedValue(undefined),
+  };
+}
 
 describe('FriendsPanelComponent', () => {
   let fixture: ComponentFixture<FriendsPanelComponent>;
@@ -29,6 +43,7 @@ describe('FriendsPanelComponent', () => {
   let element: HTMLElement;
   let http: HttpTestingController;
   let confirm: MockInstance<ConfirmService['ask']>;
+  let blocks: ReturnType<typeof fakeBlocks>;
 
   const requests: FriendRequests = {
     incoming: [{ id: 'request-cyd', user: cyd, createdAt: '2026-10-10T00:00:00.000Z' }],
@@ -65,7 +80,11 @@ describe('FriendsPanelComponent', () => {
   }
 
   beforeEach(async () => {
-    TestBed.configureTestingModule({ imports: [FriendsPanelComponent], providers: providePlanoTesting() });
+    blocks = fakeBlocks();
+    TestBed.configureTestingModule({
+      imports: [FriendsPanelComponent],
+      providers: [...providePlanoTesting(), { provide: BlocksStore, useValue: blocks }],
+    });
     http = TestBed.inject(HttpTestingController);
     confirm = vi.spyOn(TestBed.inject(ConfirmService), 'ask').mockResolvedValue(true);
     fixture = TestBed.createComponent(FriendsPanelComponent);
@@ -199,6 +218,105 @@ describe('FriendsPanelComponent', () => {
     expect(element.querySelector('.empty')?.textContent).toContain('Pas encore d’amis');
   });
 
+  describe('blocking', () => {
+    /** The block button of the row naming `name`, found by its label. */
+    const blockButton = (name: string) =>
+      element.querySelector<HTMLButtonElement>(`button[aria-label="Bloquer ${name}"]`) as HTMLButtonElement;
+    const toasts = () => texts('app-toast');
+
+    it('loads blocked people with friends and requests, and lists them last only when there are some', () => {
+      expect(blocks.load).toHaveBeenCalledTimes(1);
+      expect(element.querySelector('.blocked')).toBeNull();
+
+      blocks.blocked.set([blockedOf(eve)]);
+      fixture.detectChanges();
+
+      expect(texts('h3').at(-1)).toBe('Personnes bloquées (1)');
+      expect(texts('.blocked .person .identity')).toEqual(['Eve Test@eve']);
+      const unblock = element.querySelector('.blocked .actions button') as HTMLButtonElement;
+      expect(unblock.textContent?.trim()).toBe('Débloquer');
+      expect(unblock.getAttribute('aria-label')).toBe('Débloquer Eve Test');
+    });
+
+    it('offers to block on received requests and friends, not on sent requests', () => {
+      expect(blockButton('Cyd Test')).not.toBeNull();
+      expect(blockButton('Bob Test')).not.toBeNull();
+      expect(blockButton('Dan Test')).toBeNull();
+      expect(blockButton('Bob Test').title).toBe('Bloquer Bob Test');
+    });
+
+    it('blocks a friend only once confirmed, then says so and reloads', async () => {
+      confirm.mockResolvedValueOnce(false);
+      blockButton('Bob Test').click();
+      await settle();
+      expect(confirm).toHaveBeenCalledExactlyOnceWith({
+        heading: 'Bloquer Bob Test ?',
+        message: expect.stringContaining('Elle n’en sera pas avertie.') as string,
+        confirmLabel: 'Bloquer',
+        tone: 'danger',
+      });
+      expect(blocks.block).not.toHaveBeenCalled();
+
+      blockButton('Bob Test').click();
+      await settle();
+      expect(blocks.block).toHaveBeenCalledExactlyOnceWith(friendOf(bob));
+      flushLists([], requests);
+      await render();
+
+      expect(blocks.load).toHaveBeenCalledTimes(2);
+      expect(toasts()).toContain('Vous avez bloqué Bob Test.');
+      expect(component.busy()).toBe('');
+      expect(component.error()).toBe('');
+    });
+
+    it('blocks someone who asked, from their request', async () => {
+      blockButton('Cyd Test').click();
+      await settle();
+      expect(blocks.block).toHaveBeenCalledExactlyOnceWith(cyd);
+      flushLists([friendOf(bob)], { incoming: [], outgoing: requests.outgoing });
+      await render();
+
+      expect(texts('h3')).toEqual(['Demandes envoyées', 'Mes amis (1)']);
+    });
+
+    it('reports a refused block without reloading or saying it was done', async () => {
+      blocks.block.mockRejectedValueOnce(new Error('refused'));
+
+      await component.block(bob);
+      fixture.detectChanges();
+
+      expect(blocks.load).toHaveBeenCalledTimes(1);
+      expect(component.notice()).toBe('');
+      expect(toasts()).toContain('L’action a échoué. Réessayez.');
+    });
+
+    it('unblocks without asking, then says so and reloads', async () => {
+      blocks.blocked.set([blockedOf(eve)]);
+      fixture.detectChanges();
+
+      (element.querySelector('.blocked .actions button') as HTMLButtonElement).click();
+      await settle();
+      expect(blocks.unblock).toHaveBeenCalledExactlyOnceWith(blockedOf(eve));
+      expect(confirm).not.toHaveBeenCalled();
+      flushLists();
+      await render();
+
+      expect(blocks.load).toHaveBeenCalledTimes(2);
+      expect(toasts()).toContain('Vous avez débloqué Eve Test.');
+    });
+
+    it('runs one block at a time', async () => {
+      const first = component.block(bob);
+      const second = component.block(cyd);
+      await second;
+      await settle();
+      flushLists();
+      await first;
+
+      expect(blocks.block).toHaveBeenCalledExactlyOnceWith(bob);
+    });
+  });
+
   describe('search', () => {
     const results: UserSearchResult[] = [
       { ...person('user-eve', 'Eve'), relation: 'none' },
@@ -229,6 +347,27 @@ describe('FriendsPanelComponent', () => {
         'Demande envoyée',
         'Ami',
       ]);
+      // Whatever the relation, anyone found can be blocked.
+      expect(rows.map((row) => row.querySelector('.actions .icon')?.getAttribute('aria-label'))).toEqual([
+        'Bloquer Eve Test',
+        'Bloquer Cyd Test',
+        'Bloquer Dan Test',
+        'Bloquer Bob Test',
+      ]);
+    });
+
+    it('drops a blocked person from the results', async () => {
+      await search('ev');
+      answer('ev', results);
+      fixture.detectChanges();
+
+      (element.querySelector('.results .person .icon') as HTMLButtonElement).click();
+      await settle();
+      expect(blocks.block).toHaveBeenCalledExactlyOnceWith(results[0]);
+      flushLists();
+      await render();
+
+      expect(texts('.results .person strong')).toEqual(['Cyd Test', 'Dan Test', 'Bob Test']);
     });
 
     it('sends a request and shows it as sent', async () => {

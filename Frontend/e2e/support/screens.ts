@@ -88,6 +88,16 @@ export const screens: Screen[] = [
   { name: 'list not found', url: '/lists/nope' },
   { name: 'settings', url: '/settings' },
   { name: 'social', url: '/social' },
+  {
+    name: 'social, blocking a friend',
+    url: '/social',
+    act: async (page) => {
+      await page.getByRole('button', { name: 'Bloquer Bob Martin' }).click();
+      await expect(
+        page.getByRole('heading', { name: 'Bloquer Bob Martin ?' }),
+      ).toBeVisible();
+    },
+  },
   { name: 'social of a new account', url: '/social', mock: { empty: true } },
   { name: 'social, groups', url: '/social?tab=groups' },
   { name: 'social, groups of a new account', url: '/social?tab=groups', mock: { empty: true } },

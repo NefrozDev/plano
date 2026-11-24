@@ -15,9 +15,10 @@ import {
 } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslocoPipe } from '@jsverse/transloco';
-import { Observable, finalize } from 'rxjs';
+import { Observable, defer, finalize } from 'rxjs';
 import { AuthService } from '../../../core/auth/auth.service';
 import { ClipboardService } from '../../../core/browser/clipboard.service';
+import { BlocksStore } from '../../../core/friends/blocks.store';
 import { httpErrorMessage } from '../../../core/http/http-error-message';
 import { CountPipe, t } from '../../../core/i18n/translate';
 import { GroupDetails, GroupMember } from '../../../core/groups/group.models';
@@ -54,6 +55,7 @@ export class GroupDetailComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly confirm = inject(ConfirmService);
   private readonly clipboard = inject(ClipboardService);
+  private readonly blocks = inject(BlocksStore);
   private readonly groupId = inject(ActivatedRoute).snapshot.paramMap.get('groupId') ?? '';
   private copiedTimer?: ReturnType<typeof setTimeout>;
 
@@ -186,6 +188,27 @@ export class GroupDetailComponent implements OnInit {
           group ? { ...group, members: group.members.filter(({ id }) => id !== member.id) } : null,
         ),
       t('groups.toast.removed'),
+    );
+  }
+
+  /** Anyone may block another member: both stay in the group, hidden from each other. */
+  async blockMember(member: GroupMember): Promise<void> {
+    const name = this.memberName(member);
+    const confirmed = await this.confirm.ask({
+      heading: t('blocks.confirm.heading', { name }),
+      message: t('blocks.confirm.message'),
+      confirmLabel: t('blocks.blockShort'),
+      tone: 'danger',
+    });
+    if (!confirmed) return;
+    this.runAction(
+      `block-${member.id}`,
+      defer(() => this.blocks.block(member)),
+      () =>
+        this.group.update((group) =>
+          group ? { ...group, members: group.members.filter(({ id }) => id !== member.id) } : null,
+        ),
+      t('blocks.done', { name }),
     );
   }
 

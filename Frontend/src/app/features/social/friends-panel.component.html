@@ -19,6 +19,16 @@
           <button class="action" type="button" [disabled]="!!busy()" (click)="decline(request.user)">
             {{ 'friends.decline' | transloco }}
           </button>
+          <button
+            class="action icon"
+            type="button"
+            [disabled]="!!busy()"
+            [attr.aria-label]="'blocks.block' | transloco: { name: name(request.user) }"
+            [title]="'blocks.block' | transloco: { name: name(request.user) }"
+            (click)="block(request.user)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></svg>
+          </button>
         </span>
       </li>
     }
@@ -56,6 +66,16 @@
               <span class="status">{{ 'friends.alreadyFriend' | transloco }}</span>
             }
           }
+          <button
+            class="action icon"
+            type="button"
+            [disabled]="!!busy()"
+            [attr.aria-label]="'blocks.block' | transloco: { name: name(user) }"
+            [title]="'blocks.block' | transloco: { name: name(user) }"
+            (click)="block(user)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></svg>
+          </button>
         </span>
       </li>
     } @empty {
@@ -96,6 +116,16 @@
         <button class="action danger" type="button" [disabled]="!!busy()" (click)="remove(friend)">
           {{ 'friends.removeShort' | transloco }}
         </button>
+        <button
+          class="action icon"
+          type="button"
+          [disabled]="!!busy()"
+          [attr.aria-label]="'blocks.block' | transloco: { name: name(friend) }"
+          [title]="'blocks.block' | transloco: { name: name(friend) }"
+          (click)="block(friend)"
+        >
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" /><path d="m6 6 12 12" /></svg>
+        </button>
       </span>
     </li>
   } @empty {
@@ -103,5 +133,29 @@
   }
 </ul>
 
-<!-- A toast, not a line above the search: it closes by itself and moves nothing. -->
+@if (blocked().length) {
+  <h3>{{ 'blocks.heading' | transloco: { count: blocked().length } }}</h3>
+  <ul class="people blocked">
+    @for (person of blocked(); track person.id) {
+      <li class="person">
+        <app-user-avatar [user]="person" [size]="36" />
+        <span class="identity"><strong>{{ name(person) }}</strong><small>{{ '@' + person.username }}</small></span>
+        <span class="actions">
+          <button
+            class="action"
+            type="button"
+            [disabled]="!!busy()"
+            [attr.aria-label]="'blocks.unblockNamed' | transloco: { name: name(person) }"
+            (click)="unblock(person)"
+          >
+            {{ 'blocks.unblock' | transloco }}
+          </button>
+        </span>
+      </li>
+    }
+  </ul>
+}
+
+<!-- Toasts, not lines above the search: they close by themselves and move nothing. -->
 <app-toast tone="error" [message]="error() ? (error() | transloco) : ''" (dismissed)="error.set('')" />
+<app-toast [message]="notice()" (dismissed)="notice.set('')" />

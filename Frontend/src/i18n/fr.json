@@ -135,6 +135,19 @@
       "action": "L’action a échoué. Réessayez."
     }
   },
+  "blocks": {
+    "heading": "Personnes bloquées ({{count}})",
+    "block": "Bloquer {{name}}",
+    "blockShort": "Bloquer",
+    "unblock": "Débloquer",
+    "unblockNamed": "Débloquer {{name}}",
+    "confirm": {
+      "heading": "Bloquer {{name}} ?",
+      "message": "Vous ne serez plus amis ni contacts : cette personne ne pourra plus vous trouver, vous demander en ami ni vous inviter, et ce que vous partagez entre vous ne sera plus accessible. Dans vos groupes communs, vous ne vous verrez plus. Elle n’en sera pas avertie."
+    },
+    "done": "Vous avez bloqué {{name}}.",
+    "undone": "Vous avez débloqué {{name}}."
+  },
   "participants": {
     "title": "Participants",
     "cancel": "Annuler",
@@ -161,6 +174,10 @@
       "guestsMustBeContacts": "Seuls vos contacts peuvent être invités.",
       "tooManyEvents": "Votre agenda compte déjà 5 000 événements, le maximum.",
       "endBeforeStart": "L’événement ne peut pas finir avant de commencer."
+    },
+    "blocks": {
+      "cannotBlockYourself": "Vous ne pouvez pas vous bloquer vous-même.",
+      "notBlocked": "Cette personne n’est pas bloquée."
     },
     "friends": {
       "cannotAddYourself": "Vous ne pouvez pas vous ajouter vous-même.",
