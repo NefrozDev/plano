@@ -10,6 +10,8 @@ export const API_ERROR_CODES = [
   'agenda.guestsMustBeContacts',
   'agenda.tooManyEvents',
   'agenda.endBeforeStart',
+  'blocks.cannotBlockYourself',
+  'blocks.notBlocked',
   'friends.cannotAddYourself',
   'friends.userNotFound',
   'friends.alreadyFriends',

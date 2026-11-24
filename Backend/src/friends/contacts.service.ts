@@ -6,6 +6,8 @@ import { FriendsService } from './friends.service';
 /**
  * The people a user may invite to events and share lists with: their friends
  * and the members of their groups. Losing both links revokes what was shared.
+ * A block, either way, takes someone out of both: it ends the friendship (and
+ * none can start while it lasts) and hides group mates from each other.
  */
 @Injectable()
 export class ContactsService {

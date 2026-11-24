@@ -26,6 +26,7 @@ import { ObjectiveSession } from '../../objectives/entities/objective-session.en
 import { ObjectiveSettings } from '../../objectives/entities/objective-settings.entity';
 import { Objective } from '../../objectives/entities/objective.entity';
 import { Notification } from '../../notifications/notification.entity';
+import { UserBlock } from '../../blocks/user-block.entity';
 import { User } from '../../users/user.entity';
 
 /** Every entity, for tests that build a DataSource without the Nest modules. */
@@ -35,6 +36,7 @@ export const ENTITIES = [
   Group,
   GroupMembership,
   Friendship,
+  UserBlock,
   List,
   ListMember,
   ListSection,

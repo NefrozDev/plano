@@ -15,6 +15,7 @@ import type {
 } from '@plano/common';
 import { randomUUID } from 'node:crypto';
 import { DataSource, In } from 'typeorm';
+import { hiddenUserIds, isHidden } from '../blocks/hidden-users';
 import { DatabaseWriteLockService } from '../database/database-write-lock.service';
 import { LiveEventsService } from '../live/live-events.service';
 import { NotificationsService } from '../notifications/notifications.service';
@@ -58,7 +59,8 @@ export class FriendsService {
   /**
    * Users whose username starts with `query`, with where the caller stands with
    * each. A prefix match on the unique username, capped, so the endpoint cannot
-   * be used to page through every account.
+   * be used to page through every account. People blocked either way are left
+   * out, so neither can find the other.
    */
   async search(userId: string, query: string): Promise<UserSearchResult[]> {
     // `_` is allowed in usernames and `%` must never act as a wildcard: escape
@@ -67,11 +69,15 @@ export class FriendsService {
       .trim()
       .toLocaleLowerCase('en-US')
       .replace(/[\\%_]/g, (character) => `\\${character}`);
+    const hidden = [
+      userId,
+      ...(await hiddenUserIds(this.dataSource.manager, userId)),
+    ];
     const users = await this.dataSource
       .getRepository(User)
       .createQueryBuilder('user')
       .where('user.normalizedUsername LIKE :prefix', { prefix: `${prefix}%` })
-      .andWhere('user.id <> :userId', { userId })
+      .andWhere('user.id NOT IN (:...hidden)', { hidden })
       .orderBy('user.normalizedUsername', 'ASC')
       .limit(SEARCH_LIMIT)
       .getMany();
@@ -155,7 +161,9 @@ export class FriendsService {
         const target = await manager.findOne(User, {
           where: { id: targetUserId },
         });
-        if (!target)
+        // A block, whoever made it, answers as a missing account: the blocked
+        // person must not learn they were blocked.
+        if (!target || (await isHidden(manager, userId, targetUserId)))
           throw new NotFoundException(
             'User not found.',
             errorCode('friends.userNotFound'),

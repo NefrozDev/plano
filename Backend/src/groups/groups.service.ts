@@ -8,6 +8,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes, randomUUID } from 'node:crypto';
 import { DataSource, EntityManager, In, Repository } from 'typeorm';
+import { hiddenUserIds } from '../blocks/hidden-users';
 import { DatabaseWriteLockService } from '../database/database-write-lock.service';
 import { CreateGroupDto } from './dto/create-group.dto';
 import type { JoinGroupDto } from './dto/join-group.dto';
@@ -32,7 +33,10 @@ export class GroupsService {
     private readonly writeLock: DatabaseWriteLockService,
   ) {}
 
-  /** Every group the user belongs to, oldest membership first. */
+  /**
+   * Every group the user belongs to, oldest membership first. Members blocked
+   * either way are left out: both stay in the group, hidden from each other.
+   */
   async findAllForUser(userId: string): Promise<GroupDetails[]> {
     const own = await this.memberships.find({
       where: { userId },
@@ -42,15 +46,21 @@ export class GroupsService {
     if (!own.length) return [];
 
     // One query for the members of every group instead of one per group.
-    const members = await this.memberships.find({
-      where: { groupId: In(own.map((membership) => membership.groupId)) },
-      relations: { user: true },
-      order: { createdAt: 'ASC' },
-    });
+    const [members, hidden] = await Promise.all([
+      this.memberships.find({
+        where: { groupId: In(own.map((membership) => membership.groupId)) },
+        relations: { user: true },
+        order: { createdAt: 'ASC' },
+      }),
+      hiddenUserIds(this.dataSource.manager, userId),
+    ]);
     return own.map((membership) =>
       this.toDetails(
         membership,
-        members.filter((member) => member.groupId === membership.groupId),
+        members.filter(
+          (member) =>
+            member.groupId === membership.groupId && !hidden.has(member.userId),
+        ),
       ),
     );
   }
@@ -67,22 +77,40 @@ export class GroupsService {
         errorCode('groups.notFound'),
       );
 
-    const members = await this.memberships.find({
-      where: { groupId },
-      relations: { user: true },
-      order: { createdAt: 'ASC' },
-    });
-    return this.toDetails(membership, members);
+    const [members, hidden] = await Promise.all([
+      this.memberships.find({
+        where: { groupId },
+        relations: { user: true },
+        order: { createdAt: 'ASC' },
+      }),
+      hiddenUserIds(this.dataSource.manager, userId),
+    ]);
+    return this.toDetails(
+      membership,
+      members.filter((member) => !hidden.has(member.userId)),
+    );
   }
 
-  /** Ids of everyone sharing at least one group with the user, the user included; empty without a group. */
+  /**
+   * Ids of everyone sharing at least one group with the user, the user included,
+   * except people blocked either way; empty without a group.
+   */
   async findGroupMateIds(userId: string): Promise<string[]> {
     const own = await this.memberships.find({ where: { userId } });
     if (!own.length) return [];
-    const members = await this.memberships.find({
-      where: { groupId: In(own.map((membership) => membership.groupId)) },
-    });
-    return [...new Set(members.map((member) => member.userId))];
+    const [members, hidden] = await Promise.all([
+      this.memberships.find({
+        where: { groupId: In(own.map((membership) => membership.groupId)) },
+      }),
+      hiddenUserIds(this.dataSource.manager, userId),
+    ]);
+    return [
+      ...new Set(
+        members
+          .map((member) => member.userId)
+          .filter((memberId) => !hidden.has(memberId)),
+      ),
+    ];
   }
 
   async areGroupMates(userId: string, otherUserId: string): Promise<boolean> {

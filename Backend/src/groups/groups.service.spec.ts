@@ -6,6 +6,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { In, type DataSource, type Repository } from 'typeorm';
+import { UserBlock } from '../blocks/user-block.entity';
 import { DatabaseWriteLockService } from '../database/database-write-lock.service';
 import { GroupMembership, type GroupRole } from './group-membership.entity';
 import { Group } from './group.entity';
@@ -54,7 +55,9 @@ describe('GroupsService', () => {
     save: Mock;
     delete: Mock;
   };
-  let dataSource: { transaction: Mock };
+  /** Reads outside a transaction: who is blocked, nobody unless a test says so. */
+  let reads: { find: Mock };
+  let dataSource: { transaction: Mock; manager: typeof reads };
   let service: GroupsService;
 
   beforeEach(() => {
@@ -71,10 +74,12 @@ describe('GroupsService', () => {
       }),
       delete: vi.fn().mockResolvedValue(undefined),
     };
+    reads = { find: vi.fn().mockResolvedValue([]) };
     dataSource = {
       transaction: vi.fn((operation: (value: typeof manager) => unknown) =>
         operation(manager),
       ),
+      manager: reads,
     };
     service = new GroupsService(
       memberships as unknown as Repository<GroupMembership>,
@@ -163,6 +168,40 @@ describe('GroupsService', () => {
         relations: { user: true },
         order: { createdAt: 'ASC' },
       });
+    });
+
+    it('leaves out members blocked either way, in every read, for that user only', async () => {
+      const own = membershipRow('user-1', 'member');
+      const rows = [
+        own,
+        membershipRow('user-2', 'owner'),
+        membershipRow('user-3', 'member'),
+        membershipRow('user-4', 'member'),
+      ];
+      memberships.findOne.mockResolvedValue(own);
+      memberships.find.mockImplementation(({ where }: { where: object }) =>
+        Promise.resolve('userId' in where ? [own] : rows),
+      );
+      // User 1 blocked user 2, and user 3 blocked user 1.
+      reads.find.mockResolvedValue([
+        { blockerId: 'user-1', blockedId: 'user-2' },
+        { blockerId: 'user-3', blockedId: 'user-1' },
+      ]);
+
+      const one = await service.findOneForUser('user-1', 'group-1');
+      const all = await service.findAllForUser('user-1');
+      const mates = await service.findGroupMateIds('user-1');
+
+      expect(one.members.map(({ id }) => id)).toEqual(['user-1', 'user-4']);
+      expect(all[0].members.map(({ id }) => id)).toEqual(['user-1', 'user-4']);
+      expect(mates).toEqual(['user-1', 'user-4']);
+      expect(reads.find).toHaveBeenCalledTimes(3);
+      for (const call of reads.find.mock.calls) {
+        expect(call).toEqual([
+          UserBlock,
+          { where: [{ blockerId: 'user-1' }, { blockedId: 'user-1' }] },
+        ]);
+      }
     });
 
     it('hides groups the user does not belong to behind a 404', async () => {

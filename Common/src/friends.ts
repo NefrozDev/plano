@@ -47,3 +47,12 @@ export interface Contact extends PublicUser {
   /** The user's groups this person is in. */
   groups: { id: string; name: string }[];
 }
+
+/**
+ * Someone the user blocked: they are no longer friends or contacts, cannot find
+ * or ask each other, and are hidden from each other in shared groups.
+ */
+export interface BlockedUser extends PublicUser {
+  /** When the user blocked them (ISO 8601). */
+  blockedAt: string;
+}
