@@ -69,17 +69,25 @@ VPS that also hosts a Mailcow mail server:
 
 - Cloudflare proxies `plano.synapseengineering.dev` (zone in Full (strict)).
 - Mailcow's nginx owns ports 80/443, terminates HTTPS with a Cloudflare Origin
-  CA certificate, accepts only Cloudflare's client certificate (Authenticated
-  Origin Pulls) and forwards the requests to Plano
+  CA certificate, accepts only this zone's Cloudflare client certificate
+  (zone-level Authenticated Origin Pulls) and forwards the requests to Plano
   ([deploy/mailcow-plano.conf](deploy/mailcow-plano.conf)). The files it shares
   with the other proxied apps are in Mailcow's `data/conf/nginx/cloudflare/`:
   `realip.inc` and `origin-pull.inc` (copies of
   [deploy/mailcow-cloudflare-realip.inc](deploy/mailcow-cloudflare-realip.inc)
   and
   [deploy/mailcow-cloudflare-origin-pull.inc](deploy/mailcow-cloudflare-origin-pull.inc)),
-  `origin-pull-ca.pem` (Cloudflare's origin-pull CA), and `origin.pem` and
-  `origin.key` (the `*.synapseengineering.dev` Origin CA certificate, valid
-  until 2041, its key generated on the VPS and never copied off it).
+  `origin.pem` and `origin.key` (the `*.synapseengineering.dev` Origin CA
+  certificate, valid until 2041, its key generated on the VPS and never copied
+  off it), `zone-origin-pull-ca.pem` and `.key` (the private CA nginx trusts for
+  origin pulls) and `zone-origin-pull.pem` and `.key` (the client certificate
+  it signed, uploaded to SSL/TLS → Origin Server → Authenticated Origin Pulls →
+  Zone-level; both expire in November 2036). To replace the client
+  certificate, sign a new one with the same CA, upload it, wait until
+  Cloudflare presents it, then delete the old one. Leave the Global switch on:
+  in Cloudflare's API it is the zone's `tls_client_auth` setting, and turning
+  it off may stop the zone-level certificate too (untested); nginx refuses the
+  shared certificate anyway.
   [deploy/refresh-cloudflare-ips.sh](deploy/refresh-cloudflare-ips.sh)
   (`/usr/local/sbin/`, run on the 1st of each month by
   `/etc/cron.d/refresh-cloudflare-ips`) rewrites `realip.inc` from
