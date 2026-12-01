@@ -67,9 +67,20 @@ documented in `Backend/.env.example`.
 Production runs with Docker Compose ([compose.prod.yaml](compose.prod.yaml)) on a
 VPS that also hosts a Mailcow mail server:
 
-- Mailcow's nginx owns ports 80/443, terminates HTTPS with Mailcow's Let's
-  Encrypt certificate and forwards `plano.synapseengineering.dev` to Plano
-  ([deploy/mailcow-plano.conf](deploy/mailcow-plano.conf)).
+- Cloudflare proxies `plano.synapseengineering.dev` (zone in Full (strict)).
+- Mailcow's nginx owns ports 80/443, terminates HTTPS with a Cloudflare Origin
+  CA certificate, accepts only Cloudflare's client certificate (Authenticated
+  Origin Pulls) and forwards the requests to Plano
+  ([deploy/mailcow-plano.conf](deploy/mailcow-plano.conf)). The files it shares
+  with the other proxied apps are in Mailcow's `data/conf/nginx/cloudflare/`:
+  `realip.inc` and `origin-pull.inc` (copies of
+  [deploy/mailcow-cloudflare-realip.inc](deploy/mailcow-cloudflare-realip.inc)
+  and
+  [deploy/mailcow-cloudflare-origin-pull.inc](deploy/mailcow-cloudflare-origin-pull.inc)),
+  `origin-pull-ca.pem` (Cloudflare's origin-pull CA), and `origin.pem` and
+  `origin.key` (the `*.synapseengineering.dev` Origin CA certificate, valid
+  until 2041, its key generated on the VPS and never copied off it). Refresh
+  `realip.inc` from https://www.cloudflare.com/ips/ when Cloudflare adds ranges.
 - `web`: Caddy serving the built Angular app and proxying `/api` to the API.
   Frontend and API share one origin, so no cross-origin setup is needed.
 - `api`: the NestJS API. Migrations run when it starts.
@@ -83,8 +94,8 @@ build competes with the mail server for memory.
 
 ### First install
 
-1. DNS: add an `A` record `plano` → the VPS IP, **DNS only** (grey cloud) so
-   Mailcow's ACME client can validate it.
+1. DNS: add an `A` record `plano` → the VPS IP, **Proxied** (orange cloud).
+   The `cloudflare/` files above must already be on the VPS.
 2. Start Plano (as `ubuntu`, using `sudo` for Docker):
 
    ```bash
@@ -102,10 +113,10 @@ build competes with the mail server for memory.
    sudo cp ~/plano/deploy/mailcow-plano.conf data/conf/nginx/plano.conf
    sudo docker compose exec nginx-mailcow nginx -t
    sudo docker compose exec nginx-mailcow nginx -s reload
-   # mailcow.conf: ADDITIONAL_SAN=plano.synapseengineering.dev (comma-separate if not empty)
-   sudo docker compose up -d   # recreates acme-mailcow to request the new name
-   sudo docker compose logs --tail=50 acme-mailcow
    ```
+
+   Do not add the name to `ADDITIONAL_SAN`: a proxied name fails Mailcow's
+   ACME check, and the vhost uses the Origin CA certificate anyway.
 
    If `nginx -t` fails, remove `data/conf/nginx/plano.conf` and nothing changes.
 
