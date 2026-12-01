@@ -1,6 +1,6 @@
 # Cloudflare edge ranges (https://www.cloudflare.com/ips/), fetched 2026-12-01.
 # Only requests coming from these ranges may set the client address through
-# CF-Connecting-IP; refresh the list when Cloudflare publishes new ranges.
+# CF-Connecting-IP; refreshed monthly by refresh-cloudflare-ips.
 set_real_ip_from 173.245.48.0/20;
 set_real_ip_from 103.21.244.0/22;
 set_real_ip_from 103.22.200.0/22;
@@ -15,10 +15,12 @@ set_real_ip_from 162.158.0.0/15;
 set_real_ip_from 104.16.0.0/13;
 set_real_ip_from 104.24.0.0/14;
 set_real_ip_from 172.64.0.0/13;
+set_real_ip_from 131.0.72.0/22;
 set_real_ip_from 2400:cb00::/32;
 set_real_ip_from 2606:4700::/32;
 set_real_ip_from 2803:f800::/32;
 set_real_ip_from 2405:b500::/32;
 set_real_ip_from 2405:8100::/32;
 set_real_ip_from 2a06:98c0::/29;
+set_real_ip_from 2c0f:f248::/32;
 real_ip_header CF-Connecting-IP;

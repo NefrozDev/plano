@@ -79,8 +79,12 @@ VPS that also hosts a Mailcow mail server:
   [deploy/mailcow-cloudflare-origin-pull.inc](deploy/mailcow-cloudflare-origin-pull.inc)),
   `origin-pull-ca.pem` (Cloudflare's origin-pull CA), and `origin.pem` and
   `origin.key` (the `*.synapseengineering.dev` Origin CA certificate, valid
-  until 2041, its key generated on the VPS and never copied off it). Refresh
-  `realip.inc` from https://www.cloudflare.com/ips/ when Cloudflare adds ranges.
+  until 2041, its key generated on the VPS and never copied off it).
+  [deploy/refresh-cloudflare-ips.sh](deploy/refresh-cloudflare-ips.sh)
+  (`/usr/local/sbin/`, run on the 1st of each month by
+  `/etc/cron.d/refresh-cloudflare-ips`) rewrites `realip.inc` from
+  https://www.cloudflare.com/ips/ when the ranges change, so the VPS copy may be
+  newer than the one here (`sudo journalctl -t refresh-cloudflare-ips`).
 - `web`: Caddy serving the built Angular app and proxying `/api` to the API.
   Frontend and API share one origin, so no cross-origin setup is needed.
 - `api`: the NestJS API. Migrations run when it starts.
