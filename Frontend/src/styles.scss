@@ -516,6 +516,14 @@ app-list-detail .entry-details {
   background: #F7F9FC;
 }
 
+/* Beside the list in a wide window (list-detail.component.scss): a column, not a cover. */
+app-list-detail { --entry-aside-width: 26rem; }
+app-list-detail.entry-aside .entry-details {
+  left: auto;
+  width: var(--entry-aside-width);
+  border-left: 1px solid var(--color-border);
+}
+
 app-list-detail .entry-details > header {
   display: grid;
   grid-template-columns: 2.5rem 1fr 2.5rem;

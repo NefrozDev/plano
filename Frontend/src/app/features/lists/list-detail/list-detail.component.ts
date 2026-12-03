@@ -20,6 +20,7 @@ import { ListSectionCreatorComponent, NewSection } from './list-section-creator.
 import { ListSectionHeaderComponent } from './list-section-header.component';
 import { ListSharingPanelComponent } from './list-sharing-panel.component';
 import { readNotificationsWhileOpen } from '../../../core/notifications/notifications.store';
+import { mediaQuery } from '../../../core/browser/media-query';
 
 /** What the template shows for a section, given the display settings. */
 export interface SectionView {
@@ -64,6 +65,7 @@ function percent(part: number, whole: number): number {
     '(pointermove)': 'moveDrag($event)',
     '(pointerup)': 'endDrag()',
     '(pointercancel)': 'endDrag()',
+    '[class.entry-aside]': 'entryAside()',
   },
 })
 export class ListDetailComponent {
@@ -133,8 +135,16 @@ export class ListDetailComponent {
   readonly draggedSection = signal<string | null>(null);
   /** Whether the current drag reordered anything, i.e. needs saving. */
   private dragMoved = false;
-  /** The entry, editor or sharing panel covers the whole list. */
-  readonly covered = computed(() => !!this.activeEntry() || this.listEditorOpen() || this.sharingOpen());
+  /**
+   * A wide window keeps the list beside the open entry (`entry-aside`, styles.scss):
+   * the window must hold the side bar, the list and the panel.
+   */
+  private readonly wide = mediaQuery('(min-width: 1200px)');
+  readonly entryAside = computed(() => !!this.activeEntry() && this.wide());
+  /** The editor or sharing panel covers the whole list; so does an entry, unless beside it. */
+  readonly covered = computed(
+    () => (!!this.activeEntry() && !this.wide()) || this.listEditorOpen() || this.sharingOpen(),
+  );
   readonly activeEntry = computed(() => {
     const ref = this.selected();
     const section = this.list()?.sections.find(({ id }) => id === ref?.sectionId);

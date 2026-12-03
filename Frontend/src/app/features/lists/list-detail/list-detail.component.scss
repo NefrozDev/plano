@@ -40,3 +40,11 @@
 
 /* Only groups the page so a covering panel can make it inert: it lays out nothing. */
 .list-page { display: contents; }
+/* Computer (styles.scss, --desktop): a wider column; an open entry sits beside the list in a wide window. */
+@media (min-width: 900px) {
+  :host { --screen-width: 64rem; }
+}
+@media (min-width: 1200px) {
+  :host(.entry-aside) { --screen-width: 90rem; }
+  :host(.entry-aside) .list-page { display: flex; flex: 1; min-height: 0; flex-direction: column; margin-right: var(--entry-aside-width); }
+}

@@ -9,6 +9,7 @@ import { notification } from '../../../testing/notifications-fixtures';
 import { emptyNotifications, providePlanoTesting, settle } from '../../../testing/plano-testing';
 import { ListsStore } from '../lists.store';
 import { entry, listDetail, listSettings } from '../testing/lists-fixtures';
+import { MATCH_MEDIA } from '../../../core/browser/media-query';
 import { ListDetailComponent } from './list-detail.component';
 
 describe('ListDetailComponent', () => {
@@ -19,12 +20,18 @@ describe('ListDetailComponent', () => {
   let store: ListsStore;
 
   async function create(
-    options: { detail?: ListDetail | null; settings?: ListSettings; query?: Record<string, string> } = {},
+    options: { detail?: ListDetail | null; settings?: ListSettings; query?: Record<string, string>; wide?: boolean } = {},
   ): Promise<void> {
     TestBed.configureTestingModule({
       imports: [ListDetailComponent],
       providers: [
         providePlanoTesting(),
+        // A phone-sized window unless said otherwise, whatever the test page's size.
+        {
+          provide: MATCH_MEDIA,
+          useValue: (query: string) =>
+            ({ matches: !!options.wide, media: query, addEventListener: () => undefined, removeEventListener: () => undefined }) as unknown as MediaQueryList,
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -415,6 +422,25 @@ describe('ListDetailComponent', () => {
     (element.querySelector('.entry-details > header button') as HTMLButtonElement).click();
     await render();
     expect(page.inert).toBe(false);
+  });
+
+  it('keeps the list usable beside the open entry in a wide window', async () => {
+    await create({ wide: true });
+    const page = element.querySelector('.list-page') as HTMLElement;
+    expect(element.classList).not.toContain('entry-aside');
+
+    (element.querySelector('.entry-name') as HTMLButtonElement).click();
+    await render();
+    http.expectOne(MILK_CHAT).flush({ comments: [], following: true, readAt: null });
+
+    expect(element.classList).toContain('entry-aside');
+    expect(page.inert).toBe(false);
+    expect(element.querySelector('.entry-details')).not.toBeNull();
+
+    (element.querySelector('.entry-details > header button') as HTMLButtonElement).click();
+    await render();
+    expect(element.classList).not.toContain('entry-aside');
+    expect(element.querySelector('.entry-details')).toBeNull();
   });
 
   it('opens no entry for an id the list does not hold', async () => {
