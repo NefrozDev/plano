@@ -1,8 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DOCUMENT, ElementRef, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { sectionOf } from './main-nav';
+import { forwardWheel } from './forward-wheel';
 import { SideNavComponent } from './side-nav.component';
 
 /**
@@ -16,7 +17,7 @@ import { SideNavComponent } from './side-nav.component';
   imports: [RouterOutlet, SideNavComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <div class="shell">
+    <div class="shell" (wheel)="onWheel($event)">
       <app-side-nav [active]="section()" [settingsOpen]="settingsOpen()" />
       <main class="shell-screen"><router-outlet /></main>
     </div>
@@ -43,4 +44,13 @@ export class AppShellComponent {
 
   readonly section = computed(() => sectionOf(this.url()));
   readonly settingsOpen = computed(() => /^\/settings(?:[/?#]|$)/.test(this.url()));
+
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private readonly document = inject(DOCUMENT);
+
+  /** Scrolling over the margins or the side bar scrolls the screen (forward-wheel.ts). */
+  onWheel(event: WheelEvent): void {
+    const screen = this.host.nativeElement.querySelector<HTMLElement>('.shell-screen > :not(router-outlet)');
+    forwardWheel(event, screen, this.document);
+  }
 }

@@ -8,6 +8,12 @@ import { AppShellComponent } from './app-shell.component';
 @Component({ selector: 'app-screen-stub', template: '<h1>Écran</h1>' })
 class ScreenStub {}
 
+@Component({
+  selector: 'app-scrolling-stub',
+  template: '<div class="stub-content" style="height: 200px; overflow-y: auto"><div style="height: 2000px"></div></div>',
+})
+class ScrollingStub {}
+
 describe('AppShellComponent', () => {
   let harness: RouterTestingHarness;
 
@@ -17,7 +23,10 @@ describe('AppShellComponent', () => {
         {
           path: '',
           component: AppShellComponent,
-          children: ['', 'lists/:id', 'groups/:id', 'settings'].map((path) => ({ path, component: ScreenStub })),
+          children: [
+            ...['', 'lists/:id', 'groups/:id', 'settings'].map((path) => ({ path, component: ScreenStub })),
+            { path: 'scrolling', component: ScrollingStub },
+          ],
         },
       ]),
     });
@@ -64,5 +73,16 @@ describe('AppShellComponent', () => {
     } finally {
       await page.viewport(innerWidth, innerHeight);
     }
+  });
+
+  it('scrolls the screen when the wheel turns over the side bar', async () => {
+    await harness.navigateByUrl('/scrolling');
+    const content = element().querySelector('.stub-content') as HTMLElement;
+    const event = new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 90 });
+
+    element().querySelector('app-side-nav')!.dispatchEvent(event);
+
+    expect(content.scrollTop).toBe(90);
+    expect(event.defaultPrevented).toBe(true);
   });
 });
