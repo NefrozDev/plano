@@ -36,6 +36,6 @@
 }
 /* Computer (styles.scss, --desktop): room for a week, the button in the corner without a tab bar. */
 @media (min-width: 900px) {
-  :host { --screen-width: 64rem; }
+  :host { --screen-width: 90rem; }
   .fab { right: 1.75rem; bottom: 1.75rem; }
 }

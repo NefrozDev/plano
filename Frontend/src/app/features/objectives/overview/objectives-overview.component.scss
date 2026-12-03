@@ -42,7 +42,7 @@
 }
 /* Computer (styles.scss, --desktop): the cards side by side, the button in the corner without a tab bar. */
 @media (min-width: 900px) {
-  :host { --screen-width: 68rem; }
+  :host { --screen-width: 90rem; }
   .content { padding-bottom: 6rem; }
   .cards { grid-template-columns: repeat(auto-fill, minmax(21rem, 1fr)); }
   .grid-view .cards { grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr)); }

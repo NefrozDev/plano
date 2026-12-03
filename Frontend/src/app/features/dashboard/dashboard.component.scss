@@ -371,7 +371,7 @@ app-notifications-bell {
  * by side. The side bar already shows the logo.
  */
 @media (min-width: 900px) {
-  :host { --screen-width: 72rem; }
+  :host { --screen-width: 90rem; }
   .topbar { padding-inline: 2rem; }
   .brand-mark { display: none; }
   .welcome { margin-left: 0; }
