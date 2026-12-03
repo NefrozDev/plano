@@ -20,6 +20,7 @@ import { AddNotificationItems1788380000000 } from './1788380000000-add-notificat
 import { DropTermsAcceptance1795340000000 } from './1795340000000-drop-terms-acceptance';
 import { AddListEntryChat1795420000000 } from './1795420000000-add-list-entry-chat';
 import { CreateUserBlocks1795500000000 } from './1795500000000-create-user-blocks';
+import { AddListEntryChatReads1795580000000 } from './1795580000000-add-list-entry-chat-reads';
 
 /** Every migration, oldest first; shared by the app and the in-memory test database. */
 export const MIGRATIONS = [
@@ -45,4 +46,5 @@ export const MIGRATIONS = [
   DropTermsAcceptance1795340000000,
   AddListEntryChat1795420000000,
   CreateUserBlocks1795500000000,
+  AddListEntryChatReads1795580000000,
 ];

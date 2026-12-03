@@ -7,6 +7,7 @@ import { Session } from '../../auth/session.entity';
 import { Friendship } from '../../friends/friendship.entity';
 import { GroupMembership } from '../../groups/group-membership.entity';
 import { Group } from '../../groups/group.entity';
+import { ListEntryChatRead } from '../../lists/entities/list-entry-chat-read.entity';
 import { ListEntryComment } from '../../lists/entities/list-entry-comment.entity';
 import { ListEntryFollower } from '../../lists/entities/list-entry-follower.entity';
 import { ListEntry } from '../../lists/entities/list-entry.entity';
@@ -43,6 +44,7 @@ export const ENTITIES = [
   ListEntry,
   ListEntryComment,
   ListEntryFollower,
+  ListEntryChatRead,
   ListSettings,
   ListPreference,
   Objective,

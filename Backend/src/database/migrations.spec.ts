@@ -122,7 +122,7 @@ describe('migrations', () => {
     await through.destroy();
   });
 
-  it('make whoever added or was assigned an existing entry follow its chat', async () => {
+  it('make whoever added or was assigned an existing entry follow its chat, having read it', async () => {
     const entryChat = MIGRATIONS.findIndex(
       (migration) => migration.name === 'AddListEntryChat1795420000000',
     );
@@ -162,6 +162,16 @@ describe('migrations', () => {
       { entryId: 'assigned', userId: 'ada', following: true },
       { entryId: 'assigned', userId: 'bob', following: true },
       { entryId: 'mine', userId: 'ada', following: true },
+    ]);
+    // Their chats were empty: what is written from now on is new to them.
+    expect(
+      await dataSource.query(
+        `SELECT "entryId", "userId", "readAt" <= now() AS past FROM list_entry_chat_reads ORDER BY "entryId", "userId"`,
+      ),
+    ).toEqual([
+      { entryId: 'assigned', userId: 'ada', past: true },
+      { entryId: 'assigned', userId: 'bob', past: true },
+      { entryId: 'mine', userId: 'ada', past: true },
     ]);
     expect(
       await dataSource.query(

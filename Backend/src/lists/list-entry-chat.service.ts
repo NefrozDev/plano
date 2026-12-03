@@ -14,6 +14,7 @@ import { DatabaseWriteLockService } from '../database/database-write-lock.servic
 import { errorCode } from '../errors/error-code';
 import { avatarVersion } from '../users/user.mapper';
 import type { AddEntryCommentDto } from './dto/entry-chat.dto';
+import { ListEntryChatRead } from './entities/list-entry-chat-read.entity';
 import { ListEntryComment } from './entities/list-entry-comment.entity';
 import { ListEntryFollower } from './entities/list-entry-follower.entity';
 import { ListEntry } from './entities/list-entry.entity';
@@ -37,7 +38,7 @@ export class ListEntryChatService {
     private readonly changes: ListChangesService,
   ) {}
 
-  /** Oldest message first. */
+  /** Oldest message first. Reading the chat records that the user saw it. */
   async chat(
     listId: string,
     entryId: string,
@@ -46,6 +47,8 @@ export class ListEntryChatService {
     const manager = this.dataSource.manager;
     await this.access.require(listId, userId, 'read');
     await this.requireEntry(manager, listId, entryId);
+    // Moved before the messages are read: one arriving meanwhile stays new next time.
+    const readAt = await this.markRead(entryId, userId);
     const [rows, follower] = await Promise.all([
       manager.find(ListEntryComment, {
         where: { entryId },
@@ -57,7 +60,28 @@ export class ListEntryChatService {
     return {
       comments: rows.map(toComment),
       following: follower?.following ?? false,
+      readAt: readAt?.toISOString() ?? null,
     };
+  }
+
+  /** Returns the previous time, null on a first visit. */
+  private markRead(entryId: string, userId: string): Promise<Date | null> {
+    return this.writeLock.runExclusive(() =>
+      this.dataSource.transaction(async (manager) => {
+        const previous = await manager.findOne(ListEntryChatRead, {
+          where: { entryId, userId },
+        });
+        // The database clock, as for the messages' createdAt.
+        await manager
+          .createQueryBuilder()
+          .insert()
+          .into(ListEntryChatRead)
+          .values({ entryId, userId, readAt: () => 'now()' })
+          .orUpdate(['readAt'], ['entryId', 'userId'])
+          .execute();
+        return previous?.readAt ?? null;
+      }),
+    );
   }
 
   /** Writing in a chat follows it, even after unfollowing: the user takes part again. */

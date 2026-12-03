@@ -536,6 +536,8 @@ describe('Lists API (e2e)', () => {
       expect(chat.body as ListEntryChat).toEqual({
         comments: [sent.body as ListEntryComment],
         following: true,
+        // Bob never opened it before: his own message is never shown as new anyway.
+        readAt: null,
       });
       expect(await adaChatNews()).toEqual([
         expect.objectContaining({ targetId: list.id, itemIds: [entry.id] }),

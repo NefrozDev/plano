@@ -1,6 +1,7 @@
 import { ForbiddenException, NotFoundException } from '@nestjs/common';
 import type { ListDetail, ListEntry } from '@plano/common';
 import { randomUUID } from 'node:crypto';
+import { ListEntryChatRead } from './entities/list-entry-chat-read.entity';
 import { ListEntryComment } from './entities/list-entry-comment.entity';
 import { ListEntryFollower } from './entities/list-entry-follower.entity';
 import {
@@ -68,6 +69,48 @@ describe('ListEntryChatService', () => {
       }),
     ]);
     expect(await commentCount()).toBe(2);
+  });
+
+  it('says when the user last opened the chat, and moves it to now', async () => {
+    const first = await bed.chat.chat(list.id, milk.id, bed.bob);
+    expect(first.readAt).toBeNull();
+    await say('Entier ou demi-écrémé ?', bed.ada);
+
+    const second = await bed.chat.chat(list.id, milk.id, bed.bob);
+
+    // The message came after the first visit: the app shows it as new.
+    expect(second.readAt).not.toBeNull();
+    expect(Date.parse(second.comments[0].createdAt)).toBeGreaterThan(
+      Date.parse(second.readAt!),
+    );
+    const third = await bed.chat.chat(list.id, milk.id, bed.bob);
+    expect(Date.parse(third.readAt!)).toBeGreaterThanOrEqual(
+      Date.parse(second.comments[0].createdAt),
+    );
+    // Each person has their own marker.
+    expect(
+      await bed.dataSource.manager.find(ListEntryChatRead, {
+        select: { userId: true },
+        order: { userId: 'ASC' },
+      }),
+    ).toEqual([{ userId: bed.bob }]);
+  });
+
+  it('records the visit without following the chat, so being assigned still follows it', async () => {
+    await bed.chat.chat(list.id, milk.id, bed.bob);
+    expect(
+      await bed.dataSource.manager.count(ListEntryFollower, {
+        where: { userId: bed.bob },
+      }),
+    ).toBe(0);
+
+    await bed.content.updateEntry(list.id, milk.id, bed.ada, {
+      assignedTo: bed.bob,
+    });
+
+    expect((await bed.chat.chat(list.id, milk.id, bed.bob)).following).toBe(
+      true,
+    );
   });
 
   it('tells everyone with the list open that it changed, so the count follows', async () => {
@@ -258,6 +301,11 @@ describe('ListEntryChatService', () => {
         where: { userId: bed.cyd },
       }),
     ).toBe(0);
+    expect(
+      await bed.dataSource.manager.count(ListEntryChatRead, {
+        where: { userId: bed.cyd },
+      }),
+    ).toBe(0);
   });
 
   it('answers 404 for an entry of another list', async () => {
@@ -277,12 +325,14 @@ describe('ListEntryChatService', () => {
     expect(await bed.dataSource.manager.count(ListEntryComment)).toBe(0);
   });
 
-  it('deletes the chat and its followers with the entry', async () => {
+  it('deletes the chat, its followers and readers with the entry', async () => {
     await say('Entier ?', bed.bob);
+    await bed.chat.chat(list.id, milk.id, bed.ada);
 
     await bed.content.removeEntry(list.id, milk.id, bed.ada);
 
     expect(await bed.dataSource.manager.count(ListEntryComment)).toBe(0);
     expect(await bed.dataSource.manager.count(ListEntryFollower)).toBe(0);
+    expect(await bed.dataSource.manager.count(ListEntryChatRead)).toBe(0);
   });
 });

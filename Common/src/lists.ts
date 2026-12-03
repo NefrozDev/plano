@@ -146,10 +146,13 @@ export interface ListEntryComment {
 /**
  * An entry's chat, oldest message first. `following`: the user is told of new
  * messages. Writing on an entry, adding it or being assigned it follows it.
+ * `readAt`: when the user opened it before this request (null: never), so the
+ * messages of others written since are new to them; opening it moves it.
  */
 export interface ListEntryChat {
   comments: ListEntryComment[];
   following: boolean;
+  readAt: string | null;
 }
 
 export interface AddEntryCommentRequest {

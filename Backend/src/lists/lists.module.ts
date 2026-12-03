@@ -5,6 +5,7 @@ import { DatabaseModule } from '../database/database.module';
 import { FriendsModule } from '../friends/friends.module';
 import { LiveModule } from '../live/live.module';
 import { ListEntryComment } from './entities/list-entry-comment.entity';
+import { ListEntryChatRead } from './entities/list-entry-chat-read.entity';
 import { ListEntryFollower } from './entities/list-entry-follower.entity';
 import { ListEntry } from './entities/list-entry.entity';
 import { ListMember } from './entities/list-member.entity';
@@ -38,6 +39,7 @@ import { ListsService } from './lists.service';
       ListEntry,
       ListEntryComment,
       ListEntryFollower,
+      ListEntryChatRead,
       ListSettings,
       ListPreference,
     ]),
