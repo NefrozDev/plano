@@ -571,7 +571,8 @@ describe('ListDetailComponent', () => {
 
       component.startDrag('fresh', 'milk');
       component.moveDrag(pointer());
-      pointFinder.mockReturnValue(row('grocery', 'pasta'));
+      // Over its own section's title: nothing moves.
+      pointFinder.mockReturnValue(block('fresh'));
       component.moveDrag(pointer());
       expect(entryNames()).toEqual(['Œufs', 'Tomates', 'Lait', 'Salade']);
 
@@ -580,6 +581,92 @@ describe('ListDetailComponent', () => {
       expect(order.request.body).toEqual({ entryIds: ['eggs', 'tomatoes', 'milk', 'salad'] });
       order.flush(null);
       expect(component.dragged()).toBeNull();
+    });
+
+    const sectionEntries = () =>
+      component.list()!.sections.map(({ id, entries }) => [id, entries.map((entry) => entry.id)]);
+
+    it('moves an entry into another section where it is dropped, and saves that section once', async () => {
+      await create({ settings: listSettings({ completedLast: false }) });
+      const grocery = component.list()!.sections[1].entries.map(({ id }) => id);
+      const pointFinder = vi.spyOn(document, 'elementFromPoint').mockReturnValue(row('grocery', grocery[0]));
+
+      component.startDrag('fresh', 'milk');
+      component.moveDrag(pointer());
+
+      expect(sectionEntries()).toEqual([
+        ['fresh', ['eggs', 'tomatoes', 'salad']],
+        ['grocery', ['milk', ...grocery]],
+      ]);
+      expect(component.dragged()).toEqual({ sectionId: 'grocery', entryId: 'milk' });
+      // Hovering itself in its new place changes nothing.
+      pointFinder.mockReturnValue(row('grocery', 'milk'));
+      component.moveDrag(pointer());
+      http.expectNone(() => true);
+
+      component.endDrag();
+      const order = http.expectOne({ method: 'PUT', url: '/api/v1/lists/list-1/sections/grocery/order' });
+      expect(order.request.body).toEqual({ entryIds: ['milk', ...grocery] });
+      order.flush(null);
+      // The section it left is not sent: the server closes its gap itself.
+      http.expectNone('/api/v1/lists/list-1/sections/fresh/order');
+      expect(component.dragged()).toBeNull();
+    });
+
+    it('puts it at the end of a section hovered outside its rows, folded or empty, and back again', async () => {
+      await create({ settings: listSettings({ completedLast: false }) });
+      const grocery = component.list()!.sections[1].entries.map(({ id }) => id);
+      const pointFinder = vi.spyOn(document, 'elementFromPoint').mockReturnValue(block('grocery'));
+
+      component.startDrag('fresh', 'milk');
+      component.moveDrag(pointer());
+      expect(sectionEntries()[1]).toEqual(['grocery', [...grocery, 'milk']]);
+
+      pointFinder.mockReturnValue(row('fresh', 'eggs'));
+      component.moveDrag(pointer());
+      expect(sectionEntries()[0]).toEqual(['fresh', ['milk', 'eggs', 'tomatoes', 'salad']]);
+      expect(sectionEntries()[1]).toEqual(['grocery', grocery]);
+
+      component.endDrag();
+      const order = http.expectOne('/api/v1/lists/list-1/sections/fresh/order');
+      expect(order.request.body).toEqual({ entryIds: ['milk', 'eggs', 'tomatoes', 'salad'] });
+      order.flush(null);
+    });
+
+    it('keeps the entry open beside the list when it changes section', async () => {
+      await create({ settings: listSettings({ completedLast: false }) });
+      component.openEntry('fresh', 'milk');
+      await render();
+      http.expectOne('/api/v1/lists/list-1/entries/milk/comments').flush({ comments: [], following: true, readAt: null });
+      vi.spyOn(document, 'elementFromPoint').mockReturnValue(block('grocery'));
+
+      component.startDrag('fresh', 'milk');
+      component.moveDrag(pointer());
+      component.endDrag();
+      http.expectOne('/api/v1/lists/list-1/sections/grocery/order').flush(null);
+      await render();
+
+      expect(component.activeEntry()?.section.id).toBe('grocery');
+      expect(component.activeEntry()?.entry.id).toBe('milk');
+    });
+
+    it('reloads the list when the new place cannot be saved', async () => {
+      await create({ settings: listSettings({ completedLast: false }) });
+      vi.spyOn(document, 'elementFromPoint').mockReturnValue(block('grocery'));
+
+      component.startDrag('fresh', 'milk');
+      component.moveDrag(pointer());
+      component.endDrag();
+      http
+        .expectOne('/api/v1/lists/list-1/sections/grocery/order')
+        .flush({ errorCode: 'lists.entryOrderInvalid' }, { status: 400, statusText: 'Bad Request' });
+      await settle();
+
+      const reload = http.expectOne('/api/v1/lists/list-1');
+      reload.flush(listDetail());
+      await render();
+      expect(sectionEntries()[0]).toEqual(['fresh', listDetail().sections[0].entries.map(({ id }) => id)]);
+      expect(element.querySelector('app-toast [role="status"]')?.textContent).toContain('La section a changé entre-temps');
     });
 
     it('saves nothing when the drag moved nothing', async () => {

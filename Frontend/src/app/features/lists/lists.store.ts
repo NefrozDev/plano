@@ -210,6 +210,29 @@ export class ListsStore {
     );
   }
 
+  /**
+   * Moves an entry into another section, locally: onto `targetEntryId`'s place, or
+   * at its end without one (an empty or folded section). Call saveOrder() on the
+   * section it reached on drop: that order brings it in on the server.
+   */
+  moveEntryToSection(fromSectionId: string, entryId: string, toSectionId: string, targetEntryId: string | null): void {
+    const detail = this.detailState();
+    const from = detail?.sections.find(({ id }) => id === fromSectionId);
+    const moved = from?.entries.find(({ id }) => id === entryId);
+    if (!detail || !moved || fromSectionId === toSectionId || !detail.sections.some(({ id }) => id === toSectionId)) return;
+    this.detailState.set({
+      ...detail,
+      sections: detail.sections.map((section) => {
+        if (section.id === fromSectionId) return { ...section, entries: section.entries.filter(({ id }) => id !== entryId) };
+        if (section.id !== toSectionId) return section;
+        const entries = [...section.entries];
+        const at = targetEntryId ? entries.findIndex(({ id }) => id === targetEntryId) : -1;
+        entries.splice(at < 0 ? entries.length : at, 0, moved);
+        return { ...section, entries };
+      }),
+    });
+  }
+
   /** Moves a section onto another one's position, locally: call saveSectionOrder() on drop. */
   moveSection(sectionId: string, targetSectionId: string): void {
     const detail = this.detailState();

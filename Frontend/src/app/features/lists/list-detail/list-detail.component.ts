@@ -339,7 +339,11 @@ export class ListDetailComponent {
     this.draggedSection.set(sectionId);
   }
 
-  /** Moves the dragged entry onto the row under the pointer, within its own section. */
+  /**
+   * Moves the dragged entry onto the row under the pointer, in its section or
+   * another one; over another section but no row (its title, an empty or
+   * folded section), to the end of it.
+   */
   moveDrag(event: PointerEvent): void {
     if (this.draggedSection()) {
       this.moveSectionDrag(event);
@@ -348,18 +352,21 @@ export class ListDetailComponent {
     const source = this.dragged();
     if (!source) return;
     event.preventDefault();
-    const target = this.document
-      .elementFromPoint(event.clientX, event.clientY)
-      ?.closest<HTMLElement>('.entry');
-    const targetEntryId = target?.dataset['entryId'];
-    if (
-      !targetEntryId ||
-      target.dataset['sectionId'] !== source.sectionId ||
-      targetEntryId === source.entryId
-    ) {
-      return;
+    const under = this.document.elementFromPoint(event.clientX, event.clientY);
+    const row = under?.closest<HTMLElement>('.entry');
+    const targetEntryId = row?.dataset['entryId'] ?? null;
+    const targetSectionId = row?.dataset['sectionId'] ?? under?.closest<HTMLElement>('.section-block')?.dataset['sectionId'];
+    if (!targetSectionId || targetEntryId === source.entryId) return;
+    if (targetSectionId === source.sectionId) {
+      if (!targetEntryId) return;
+      this.store.moveEntry(source.sectionId, source.entryId, targetEntryId);
+    } else {
+      this.store.moveEntryToSection(source.sectionId, source.entryId, targetSectionId, targetEntryId);
+      const moved = { sectionId: targetSectionId, entryId: source.entryId };
+      this.dragged.set(moved);
+      // An entry open beside the list follows it.
+      if (this.selected()?.entryId === source.entryId) this.selected.set(moved);
     }
-    this.store.moveEntry(source.sectionId, source.entryId, targetEntryId);
     this.dragMoved = true;
   }
 
@@ -373,6 +380,7 @@ export class ListDetailComponent {
     const source = this.dragged();
     if (!source) return;
     this.dragged.set(null);
+    // The section it ended in: its order brings the entry in on the server.
     if (this.dragMoved) void this.store.saveOrder(source.sectionId);
   }
 
