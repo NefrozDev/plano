@@ -8,7 +8,7 @@ import type {
   ListSection as ListSectionResponse,
 } from '@plano/common';
 import { randomUUID } from 'node:crypto';
-import { DataSource, EntityManager } from 'typeorm';
+import { DataSource, EntityManager, In, Not } from 'typeorm';
 import { DatabaseWriteLockService } from '../database/database-write-lock.service';
 import type {
   CreateEntryDto,
@@ -200,16 +200,36 @@ export class ListContentService {
     await this.inTransaction(listId, userId, async (manager) => {
       await this.requireSection(manager, listId, sectionId);
       const entries = await manager.find(ListEntry, { where: { sectionId } });
-      if (!isPermutation(entryIds, entries)) {
+      // Ids not yet in the section are items dragged in from another section of this list.
+      const own = new Set(entries.map(({ id }) => id));
+      const incoming = await manager.find(ListEntry, {
+        where: {
+          listId,
+          sectionId: Not(sectionId),
+          id: In(entryIds.filter((id) => !own.has(id))),
+        },
+      });
+      if (!isPermutation(entryIds, [...entries, ...incoming])) {
         throw new BadRequestException(
-          'The order must contain each item of the section exactly once.',
+          'The order must contain each item of the section exactly once, and may bring items of other sections of the list.',
           errorCode('lists.entryOrderInvalid'),
         );
       }
-      for (const entry of entries) {
+      const left = new Set(incoming.map((entry) => entry.sectionId));
+      for (const entry of [...entries, ...incoming]) {
+        entry.sectionId = sectionId;
         entry.position = entryIds.indexOf(entry.id);
       }
-      await manager.save(entries);
+      await manager.save([...entries, ...incoming]);
+      // The sections they left close their gaps.
+      for (const leftId of left) {
+        const rest = await manager.find(ListEntry, {
+          where: { sectionId: leftId },
+          order: { position: 'ASC' },
+        });
+        rest.forEach((entry, position) => (entry.position = position));
+        await manager.save(rest);
+      }
     });
   }
 

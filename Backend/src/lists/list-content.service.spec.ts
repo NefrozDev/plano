@@ -4,6 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import type { ListDetail } from '@plano/common';
+import { ListEntry } from './entities/list-entry.entity';
 import {
   createListsTestBed,
   type ListsTestBed,
@@ -227,6 +228,115 @@ describe('ListContentService', () => {
         bed.content.reorderEntries(list.id, sectionId, bed.ada, { entryIds }),
       ).rejects.toThrow(BadRequestException);
     }
+  });
+
+  it('moves an item into another section of the list where it was dropped, closing the gap it left', async () => {
+    const [milk, eggs, salad] = [
+      await add('Lait'),
+      await add('Œufs'),
+      await add('Salade'),
+    ];
+    const pantry = await bed.content.addSection(list.id, bed.ada, {
+      name: 'Épicerie',
+      color: '#d85a9a',
+    });
+    const rice = await bed.content.addEntry(list.id, pantry.id, bed.ada, {
+      name: 'Riz',
+    });
+    const publish = vi.spyOn(bed.live, 'publish');
+
+    await bed.content.reorderEntries(list.id, pantry.id, bed.ada, {
+      entryIds: [eggs.id, rice.id],
+    });
+
+    const sections = (await bed.lists.findOne(list.id, bed.ada)).sections;
+    expect(
+      sections.map(({ name, entries }) => [
+        name,
+        entries.map((entry) => entry.name),
+      ]),
+    ).toEqual([
+      ['Frais', ['Lait', 'Salade']],
+      ['Épicerie', ['Œufs', 'Riz']],
+    ]);
+    // No gap is left behind in the section it left.
+    expect(
+      (
+        await bed.dataSource.manager.find(ListEntry, {
+          where: { sectionId },
+          order: { position: 'ASC' },
+        })
+      ).map(({ position }) => position),
+    ).toEqual([0, 1]);
+    // Everything else about it stays: the author and its state.
+    expect(sections[1].entries[0]).toMatchObject({
+      id: eggs.id,
+      addedBy: eggs.addedBy,
+      done: false,
+    });
+    // Everyone with the list open reloads it, once.
+    expect(publish).toHaveBeenCalledTimes(1);
+    expect(publish).toHaveBeenCalledWith(expect.anything(), {
+      type: 'list.changed',
+      listId: list.id,
+    });
+
+    // And back, into an emptied section too.
+    await bed.content.reorderEntries(list.id, sectionId, bed.ada, {
+      entryIds: [milk.id, salad.id, eggs.id, rice.id],
+    });
+    expect(await names()).toEqual(['Lait', 'Salade', 'Œufs', 'Riz']);
+    expect(
+      (await bed.lists.findOne(list.id, bed.ada)).sections[1].entries,
+    ).toEqual([]);
+  });
+
+  it('never brings in an item of another list, nor drops one of the section', async () => {
+    const milk = await add('Lait');
+    const pantry = await bed.content.addSection(list.id, bed.ada, {
+      name: 'Épicerie',
+      color: '#d85a9a',
+    });
+    const rice = await bed.content.addEntry(list.id, pantry.id, bed.ada, {
+      name: 'Riz',
+    });
+    const other = await bed.lists.create(bed.ada, {
+      name: 'Maison',
+      icon: 'home',
+      color: '#2ecb70',
+    });
+    const otherSection = await bed.content.addSection(other.id, bed.ada, {
+      name: 'Garage',
+      color: '#3264ed',
+    });
+    const nail = await bed.content.addEntry(
+      other.id,
+      otherSection.id,
+      bed.ada,
+      { name: 'Clous' },
+    );
+
+    for (const entryIds of [
+      [rice.id, nail.id],
+      // Bringing milk in without keeping rice.
+      [milk.id],
+      [rice.id, milk.id, milk.id],
+    ]) {
+      await expect(
+        bed.content.reorderEntries(list.id, pantry.id, bed.ada, { entryIds }),
+      ).rejects.toMatchObject({
+        response: expect.objectContaining({
+          errorCode: 'lists.entryOrderInvalid',
+        }) as unknown,
+      });
+    }
+
+    expect(await names()).toEqual(['Lait']);
+    expect(
+      (await bed.lists.findOne(other.id, bed.ada)).sections[0].entries.map(
+        ({ name }) => name,
+      ),
+    ).toEqual(['Clous']);
   });
 
   it('reorders the sections of a list from the complete list of their ids', async () => {

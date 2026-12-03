@@ -247,7 +247,10 @@ export interface UpdateEntryRequest {
   notes?: string;
 }
 
-/** Every entry id of the section, in the new order. */
+/**
+ * Every entry id of the section, in the new order. It may hold entries of other
+ * sections of the same list: they move into this one (an entry dragged across).
+ */
 export interface ReorderEntriesRequest {
   entryIds: string[];
 }
