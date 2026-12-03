@@ -373,6 +373,6 @@ describe('DashboardComponent', () => {
 
     const hint = (fixture.nativeElement as HTMLElement).querySelector('.goals-card .card-link');
     expect(hint?.getAttribute('href')).toBe('/objectives');
-    expect(hint?.textContent).toContain('depuis leur page');
+    expect(hint?.textContent).toContain('avec la maison en haut de sa page');
   });
 });

@@ -15,7 +15,6 @@ import { t, tCount } from '../../../../core/i18n/translate';
 import { toPerson } from '../../../../core/people/people';
 import { AvatarStackComponent } from '../../../../shared/ui/avatar-stack.component';
 import { CommitOnEnterDirective } from '../../../../shared/ui/commit-on-enter.directive';
-import { SwitchRowComponent } from '../../../../shared/ui/switch-row.component';
 import { ToastComponent } from '../../../../shared/ui/toast.component';
 import type {
   DueReminder,
@@ -70,7 +69,6 @@ interface StatTile {
     ObjectiveIconComponent,
     ObjectiveListsComponent,
     ObjectiveSwipeCardComponent,
-    SwitchRowComponent,
     ToastComponent,
     TimelapseBarComponent,
   ],
@@ -188,11 +186,6 @@ export class ObjectiveSummaryComponent {
     this.toggling.set(child.id);
     await this.store.setChildCompleted(child.id, child.status !== 'completed');
     this.toggling.set('');
-  }
-
-  toggleHome(): void {
-    const objective = this.objective();
-    if (objective) void this.store.updatePreferences(objective.id, { onHome: !objective.onHome });
   }
 
   assign(userId: string): void {

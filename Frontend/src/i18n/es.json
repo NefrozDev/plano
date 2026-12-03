@@ -58,11 +58,11 @@
     "seeList": "ver la lista",
     "allDone": "Todo hecho ✓",
     "more": "+ {{count}} más",
-    "listsHint": "Muestra tus listas aquí desde su menú «Mostrar en el inicio».",
+    "listsHint": "Fija una lista aquí con la casa en la parte superior de su página.",
     "agenda": "Mi agenda",
     "lists": "Mis listas",
     "goals": "Mis objetivos",
-    "goalsHint": "Muestra tus objetivos aquí desde su página."
+    "goalsHint": "Fija un objetivo aquí con la casa en la parte superior de su página."
   },
   "notifications": {
     "newHere": "Nuevo",
@@ -622,8 +622,6 @@
     "list": "Lista",
     "backToLists": "Volver a las listas",
     "share": "Compartir la lista",
-    "pin": "Mostrar en el inicio",
-    "unpin": "Quitar del inicio",
     "moreOptions": "Más opciones",
     "renameList": "Cambiar el nombre de la lista {{name}}",
     "edit": "Editar la lista",
@@ -1230,7 +1228,6 @@
       "remindersValue": "{{reminder}} · Fecha límite: {{due}}",
       "day": "Día",
       "beforeDue": "Antes de la fecha límite",
-      "forYouOnly": "Solo para ti",
       "repeatsWeekly": "Se repite cada semana",
       "repeatsMonthly": "Se repite cada mes",
       "repeatsYearly": "Se repite cada año",
@@ -1316,5 +1313,13 @@
       "monthly": "Cada mes",
       "yearly": "Cada año"
     }
+  },
+  "homePin": {
+    "pin": "Fijar en el inicio",
+    "unpin": "Quitar del inicio",
+    "pinnedList": "Lista fijada en el inicio",
+    "unpinnedList": "Lista quitada del inicio",
+    "pinnedObjective": "Objetivo fijado en el inicio",
+    "unpinnedObjective": "Objetivo quitado del inicio"
   }
 }

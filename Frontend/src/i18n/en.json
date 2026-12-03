@@ -58,11 +58,11 @@
     "seeList": "see the list",
     "allDone": "All done ✓",
     "more": "+ {{count}} more",
-    "listsHint": "Show your lists here from their “Show on home” menu.",
+    "listsHint": "Pin a list here with the house at the top of its page.",
     "agenda": "My calendar",
     "lists": "My lists",
     "goals": "My goals",
-    "goalsHint": "Show your goals here from their page."
+    "goalsHint": "Pin a goal here with the house at the top of its page."
   },
   "notifications": {
     "newHere": "New",
@@ -622,8 +622,6 @@
     "list": "List",
     "backToLists": "Back to lists",
     "share": "Share the list",
-    "pin": "Show on home",
-    "unpin": "Remove from home",
     "moreOptions": "More options",
     "renameList": "Rename the list {{name}}",
     "edit": "Edit the list",
@@ -1230,7 +1228,6 @@
       "remindersValue": "{{reminder}} · Due date: {{due}}",
       "day": "Day",
       "beforeDue": "Before the due date",
-      "forYouOnly": "Just for you",
       "repeatsWeekly": "Repeats every week",
       "repeatsMonthly": "Repeats every month",
       "repeatsYearly": "Repeats every year",
@@ -1316,5 +1313,13 @@
       "monthly": "Every month",
       "yearly": "Every year"
     }
+  },
+  "homePin": {
+    "pin": "Pin to home",
+    "unpin": "Remove from home",
+    "pinnedList": "List pinned to home",
+    "unpinnedList": "List removed from home",
+    "pinnedObjective": "Goal pinned to home",
+    "unpinnedObjective": "Goal removed from home"
   }
 }

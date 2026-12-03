@@ -30,39 +30,11 @@
       <button class="icon-button" type="button" [attr.aria-label]="'lists.share' | transloco" (click)="sharingOpen.set(true)">
         <svg viewBox="0 0 26 26" aria-hidden="true"><circle cx="10" cy="8" r="3.5" /><path d="M3.5 20v-3c0-3 2.2-5 6.5-5s6.5 2 6.5 5v3Z" /><circle cx="19" cy="9" r="2.5" /><path d="M17 13c3.7-.4 5.5 1.4 5.5 4v3h-4" /></svg>
       </button>
-      @if (listActions().length === 1) {
-        <button
-          class="icon-button home-pin"
-          type="button"
-          [attr.aria-label]="(list()!.onHome ? 'lists.unpin' : 'lists.pin') | transloco"
-          [attr.aria-pressed]="list()!.onHome"
-          [class.active]="list()!.onHome"
-          (click)="toggleOnHome()"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 11 8-7 8 7v9H4Z" /><path d="M10 20v-5h4v5" /></svg>
+      <app-home-pin-button [pinned]="list()!.onHome" (toggled)="setOnHome($event)" />
+      @if (isOwner()) {
+        <button class="icon-button" type="button" [attr.aria-label]="'lists.edit' | transloco" [title]="'lists.edit' | transloco" (click)="openListEditor()">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16Z" /><path d="m13.5 6.5 4 4" /></svg>
         </button>
-      } @else {
-        <button
-          class="icon-button more-button"
-          type="button"
-          [attr.aria-label]="'lists.moreOptions' | transloco"
-          [attr.aria-expanded]="listMenuOpen()"
-          (click)="toggleListMenu()"
-        >
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.2" /><circle cx="12" cy="12" r="1.2" /><circle cx="12" cy="19" r="1.2" /></svg>
-        </button>
-      }
-      @if (listMenuOpen()) {
-        <div class="list-menu">
-          @if (isOwner()) {
-            <button type="button" (click)="openListEditor()">
-              <span aria-hidden="true">✎</span> {{ 'lists.edit' | transloco }}
-            </button>
-          }
-          <button class="home-toggle" type="button" [attr.aria-pressed]="list()!.onHome" (click)="toggleOnHome()">
-            <span aria-hidden="true">⌂</span> {{ (list()!.onHome ? 'lists.unpin' : 'lists.pin') | transloco }}
-          </button>
-        </div>
       }
     </div>
   }
@@ -229,3 +201,4 @@
 }
 
 <app-toast tone="error" [message]="store.error()" (dismissed)="store.clearError()" />
+<app-toast [message]="pinNotice()" (dismissed)="pinNotice.set('')" />

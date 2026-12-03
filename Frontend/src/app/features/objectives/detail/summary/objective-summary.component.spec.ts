@@ -724,20 +724,11 @@ describe('ObjectiveSummaryComponent', () => {
     });
   });
 
-  describe('home page', () => {
-    const toggle = () => element.querySelector('.home-pin button') as HTMLButtonElement;
+  it('leaves pinning to the header of the page, as for lists', async () => {
+    await show(objectiveDetail());
 
-    it('pins and unpins, for anyone who can open it', async () => {
-      await show(objectiveDetail({ role: 'viewer' }));
-      expect(toggle().getAttribute('aria-checked')).toBe('false');
-
-      toggle().click();
-      expect(await answer('/preferences', objectiveDetail({ onHome: true }))).toEqual({ onHome: true });
-      expect(toggle().getAttribute('aria-checked')).toBe('true');
-
-      toggle().click();
-      expect(await answer('/preferences', objectiveDetail())).toEqual({ onHome: false });
-    });
+    expect(element.querySelector('app-home-pin-button, .home-pin')).toBeNull();
+    expect(element.textContent).not.toContain('accueil');
   });
 
   describe('reminders', () => {
@@ -780,7 +771,6 @@ describe('ObjectiveSummaryComponent', () => {
     component.setProgress(10);
     component.toggleCompleted();
     component.assign('someone');
-    component.toggleHome();
 
     http.expectNone({ method: 'PATCH' });
     http.expectNone({ method: 'PUT' });

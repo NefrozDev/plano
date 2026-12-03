@@ -23,6 +23,9 @@ import { ObjectiveRemovalService } from '../objective-removal.service';
 import { ObjectiveCelebrationComponent } from './objective-celebration.component';
 import { ObjectiveContext } from './objective-context';
 import { NewsDotComponent } from '../../../shared/ui/news-dot.component';
+import { HomePinButtonComponent, pinnedMessage } from '../../../shared/ui/home-pin-button.component';
+import { ToastComponent } from '../../../shared/ui/toast.component';
+import { t } from '../../../core/i18n/translate';
 import { readNotificationsWhileOpen } from '../../../core/notifications/notifications.store';
 
 interface DetailTab {
@@ -43,6 +46,8 @@ interface DetailTab {
     ModalDialogComponent,
     ObjectiveCelebrationComponent,
     PageHeaderComponent,
+    HomePinButtonComponent,
+    ToastComponent,
   ],
   providers: [ObjectiveContext],
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -63,6 +68,8 @@ export class ObjectiveDetailLayoutComponent {
   /** Opening is over: no objective from here on means it is not available. */
   readonly loaded = signal(false);
   readonly menuOpen = signal(false);
+  /** Confirms pinning, as the home page is out of sight. */
+  readonly pinNotice = signal('');
   readonly templateOpen = signal(false);
   /** Says the template was saved, until the dialog closes. */
   readonly templateSaved = signal(false);
@@ -121,6 +128,13 @@ export class ObjectiveDetailLayoutComponent {
   /** The summary tab shows the title in large type, so the header hides its copy. */
   onActivate(component: object): void {
     this.showTitle.set(!('hidesHeaderTitle' in component));
+  }
+
+  /** Shows the objective on the user's own home page, or takes it off. */
+  async setOnHome(onHome: boolean): Promise<void> {
+    const objective = this.objective();
+    if (!objective) return;
+    if (await this.store.updatePreferences(objective.id, { onHome })) this.pinNotice.set(t(pinnedMessage('objective', onHome)));
   }
 
   togglePause(): void {

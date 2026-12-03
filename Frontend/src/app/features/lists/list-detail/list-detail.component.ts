@@ -10,6 +10,7 @@ import { AutofocusDirective } from '../../../shared/ui/autofocus.directive';
 import { AvatarStackComponent } from '../../../shared/ui/avatar-stack.component';
 import { BottomNavComponent } from '../../../shared/ui/bottom-nav.component';
 import { ConfirmService } from '../../../shared/ui/confirm.service';
+import { HomePinButtonComponent, pinnedMessage } from '../../../shared/ui/home-pin-button.component';
 import { ToastComponent } from '../../../shared/ui/toast.component';
 import { ListsStore } from '../lists.store';
 import { ListEditorComponent, ListEdits } from './list-editor.component';
@@ -57,6 +58,7 @@ function percent(part: number, whole: number): number {
     ListSectionHeaderComponent,
     ListSharingPanelComponent,
     ToastComponent,
+    HomePinButtonComponent,
   ],
   templateUrl: './list-detail.component.html',
   styleUrl: './list-detail.component.scss',
@@ -87,15 +89,6 @@ export class ListDetailComponent {
   readonly isOwner = computed(() => this.list()?.role === 'owner');
   readonly renamingTitle = signal(false);
   readonly titleDraft = signal('');
-  /**
-   * The header's list actions: a single one gets its own button, several go
-   * behind the "more options" menu (only owners also edit the list). New
-   * sections have their own button under the last one.
-   */
-  readonly listActions = computed<readonly ('edit' | 'home')[]>(() => [
-    ...(this.isOwner() ? (['edit'] as const) : []),
-    'home',
-  ]);
   readonly people = computed(() => (this.list()?.members ?? []).map(toPerson));
   readonly progress = computed(() => percent(this.list()?.completed ?? 0, this.list()?.total ?? 0));
 
@@ -121,7 +114,8 @@ export class ListDetailComponent {
     });
   });
 
-  readonly listMenuOpen = signal(false);
+  /** Confirms pinning, as the home page is out of sight. */
+  readonly pinNotice = signal('');
   readonly listEditorOpen = signal(false);
   readonly sectionCreatorOpen = signal(false);
   readonly sharingOpen = signal(false);
@@ -220,14 +214,8 @@ export class ListDetailComponent {
   }
 
   /** Pins the list to the user's own home page, or unpins it. */
-  async toggleOnHome(): Promise<void> {
-    this.listMenuOpen.set(false);
-    const list = this.list();
-    if (list) await this.store.setOnHome(!list.onHome);
-  }
-
-  toggleListMenu(): void {
-    this.listMenuOpen.update((open) => !open);
+  async setOnHome(onHome: boolean): Promise<void> {
+    if (await this.store.setOnHome(onHome)) this.pinNotice.set(t(pinnedMessage('list', onHome)));
   }
 
   /** The owner renames the list from its title, without the settings panel. */
@@ -247,7 +235,6 @@ export class ListDetailComponent {
   }
 
   openListEditor(): void {
-    this.listMenuOpen.set(false);
     this.listEditorOpen.set(true);
   }
 
@@ -286,7 +273,6 @@ export class ListDetailComponent {
   }
 
   openSectionCreator(): void {
-    this.listMenuOpen.set(false);
     this.sectionCreatorOpen.set(true);
   }
 

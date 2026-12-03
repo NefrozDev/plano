@@ -657,60 +657,74 @@ describe('ListDetailComponent', () => {
   });
 
   describe('home page', () => {
-    it('lets the owner pin the list from the more-options menu, and unpin it', async () => {
-      await create();
-      (element.querySelector('.more-button') as HTMLButtonElement).click();
-      await render();
-      const items = Array.from(element.querySelectorAll<HTMLButtonElement>('.list-menu button'));
-      // New sections have their own button under the sections.
-      expect(items.map((item) => item.textContent?.trim())).toEqual([
-        '✎ Modifier la liste',
-        '⌂ Afficher sur l’accueil',
-      ]);
+    const pin = () => element.querySelector('app-home-pin-button button') as HTMLButtonElement;
 
-      items[1].click();
-      const pin = http.expectOne('/api/v1/lists/list-1/preferences');
-      expect(pin.request.body).toEqual({ onHome: true });
-      pin.flush(null, { status: 204, statusText: 'No Content' });
-      await render();
-      expect(element.querySelector('.list-menu')).toBeNull();
+    for (const role of ['owner', 'editor', 'viewer'] as const) {
+      it(`gives ${role === 'owner' ? 'the owner' : `an ${role}`} the same house button in the header, confirmed by a toast`, async () => {
+        await create({ detail: listDetail(role === 'owner' ? {} : { role, ownership: 'shared' }) });
 
-      (element.querySelector('.more-button') as HTMLButtonElement).click();
+        // The same place for everyone, never behind a menu.
+        expect(pin().closest('.header-actions')).not.toBeNull();
+        expect(element.querySelector('.more-button, .list-menu')).toBeNull();
+        expect(pin().getAttribute('aria-label')).toBe('Épingler sur l’accueil');
+        expect(pin().getAttribute('aria-pressed')).toBe('false');
+
+        pin().click();
+        const request = http.expectOne('/api/v1/lists/list-1/preferences');
+        expect(request.request.body).toEqual({ onHome: true });
+        request.flush(null, { status: 204, statusText: 'No Content' });
+        await render();
+
+        expect(pin().getAttribute('aria-label')).toBe('Retirer de l’accueil');
+        expect(pin().getAttribute('aria-pressed')).toBe('true');
+        expect(store.detail()?.onHome).toBe(true);
+        expect(element.querySelector('app-toast:not([tone="error"]) [role="status"]')?.textContent).toContain(
+          'Liste épinglée sur l’accueil',
+        );
+      });
+    }
+
+    it('unpins it and says so', async () => {
+      await create({ detail: listDetail({ onHome: true }) });
+      expect(pin().getAttribute('aria-pressed')).toBe('true');
+
+      pin().click();
+      const request = http.expectOne('/api/v1/lists/list-1/preferences');
+      expect(request.request.body).toEqual({ onHome: false });
+      request.flush(null, { status: 204, statusText: 'No Content' });
       await render();
-      const toggle = element.querySelector('.home-toggle') as HTMLButtonElement;
-      expect(toggle.textContent).toContain('Retirer de l’accueil');
-      expect(toggle.getAttribute('aria-pressed')).toBe('true');
-      toggle.click();
-      const unpin = http.expectOne('/api/v1/lists/list-1/preferences');
-      expect(unpin.request.body).toEqual({ onHome: false });
-      unpin.flush(null, { status: 204, statusText: 'No Content' });
-      await render();
+
       expect(store.detail()?.onHome).toBe(false);
+      expect(element.textContent).toContain('Liste retirée de l’accueil');
     });
 
-    it('gives viewers the pin as their only action, as its own button', async () => {
-      await create({ detail: listDetail({ role: 'viewer', ownership: 'shared' }) });
+    it('confirms nothing when the choice cannot be saved', async () => {
+      await create();
 
-      expect(element.querySelector('.more-button')).toBeNull();
-      const pin = element.querySelector('.home-pin') as HTMLButtonElement;
-      expect(pin.getAttribute('aria-label')).toBe('Afficher sur l’accueil');
-      expect(pin.getAttribute('aria-pressed')).toBe('false');
-
-      pin.click();
-      http.expectOne('/api/v1/lists/list-1/preferences').flush(null, { status: 204, statusText: 'No Content' });
+      pin().click();
+      http.expectOne('/api/v1/lists/list-1/preferences').flush(null, { status: 500, statusText: 'Error' });
       await render();
 
-      expect(pin.getAttribute('aria-label')).toBe('Retirer de l’accueil');
-      expect(pin.getAttribute('aria-pressed')).toBe('true');
-      expect(pin.classList).toContain('active');
+      expect(element.textContent).not.toContain('épinglée');
+      expect(pin().getAttribute('aria-pressed')).toBe('false');
+    });
+
+    it('lets the owner edit the list from its own header button', async () => {
+      await create();
+      const edit = element.querySelector('.header-actions button[aria-label="Modifier la liste"]') as HTMLButtonElement;
+
+      edit.click();
+      await render();
+
+      expect(component.listEditorOpen()).toBe(true);
     });
   });
 
   it('gives editors the pin as their only list action, and a button to add sections', async () => {
     await create({ detail: listDetail({ role: 'editor', ownership: 'shared' }) });
 
-    expect(element.querySelector('.more-button')).toBeNull();
-    expect(element.querySelector('.home-pin')).not.toBeNull();
+    expect(element.querySelector('button[aria-label="Modifier la liste"]')).toBeNull();
+    expect(element.querySelector('app-home-pin-button')).not.toBeNull();
     const add = element.querySelector('.new-section-button') as HTMLButtonElement;
     expect(add.textContent).toContain('Nouvelle section');
 
@@ -723,7 +737,7 @@ describe('ListDetailComponent', () => {
   it('lets viewers read the list without editing controls', async () => {
     await create({ detail: listDetail({ role: 'viewer', ownership: 'shared' }) });
 
-    expect(element.querySelector('.more-button')).toBeNull();
+    expect(element.querySelector('button[aria-label="Modifier la liste"]')).toBeNull();
     expect(element.querySelector('.empty-entry')).toBeNull();
     expect(element.querySelector('.new-section-button')).toBeNull();
     expect(element.querySelector('.drag-handle')).toBeNull();
@@ -886,7 +900,6 @@ describe('ListDetailComponent', () => {
     it('saves the editor and deletes the list', async () => {
       await create();
       const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
-      component.toggleListMenu();
       component.openListEditor();
       await render();
 

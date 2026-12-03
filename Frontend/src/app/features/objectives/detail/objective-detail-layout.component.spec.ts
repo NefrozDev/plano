@@ -70,6 +70,45 @@ describe('ObjectiveDetailLayoutComponent', () => {
     harness = await RouterTestingHarness.create();
   });
 
+  describe('home page', () => {
+    const pin = () => element().querySelector('app-page-header app-home-pin-button button') as HTMLButtonElement;
+
+    it('pins it with the house of the header, as a list, for anyone who can open it, and says so', async () => {
+      await visit('/objectives/obj-1', metricDetail({ role: 'viewer' }));
+      expect(pin().getAttribute('aria-label')).toBe('Épingler sur l’accueil');
+      expect(pin().getAttribute('aria-pressed')).toBe('false');
+
+      pin().click();
+      const request = http.expectOne('/api/v1/objectives/obj-1/preferences');
+      expect(request.request.method).toBe('PATCH');
+      expect(request.request.body).toEqual({ onHome: true });
+      request.flush(metricDetail({ role: 'viewer', onHome: true }));
+      await settleObjectives();
+      harness.detectChanges();
+
+      expect(pin().getAttribute('aria-pressed')).toBe('true');
+      expect(pin().getAttribute('aria-label')).toBe('Retirer de l’accueil');
+      expect(element().textContent).toContain('Objectif épinglé sur l’accueil');
+      // Not in the menu: one place only.
+      menu();
+      expect(element().querySelector('.menu')?.textContent).not.toContain('accueil');
+    });
+
+    it('unpins it on every tab, and confirms nothing that failed', async () => {
+      await visit('/objectives/obj-1/activity', metricDetail({ onHome: true }));
+
+      pin().click();
+      const request = http.expectOne('/api/v1/objectives/obj-1/preferences');
+      expect(request.request.body).toEqual({ onHome: false });
+      request.flush(null, { status: 500, statusText: 'Error' });
+      await settleObjectives();
+      harness.detectChanges();
+
+      expect(pin().getAttribute('aria-pressed')).toBe('true');
+      expect(element().textContent).not.toContain('retiré de l’accueil');
+    });
+  });
+
   it('renders the summary tab and hides the duplicate header title', async () => {
     const markViewed = vi.spyOn(store, 'markViewed');
     await visit('/objectives/obj-1');

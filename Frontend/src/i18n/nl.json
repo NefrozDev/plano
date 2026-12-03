@@ -58,11 +58,11 @@
     "seeList": "lijst bekijken",
     "allDone": "Alles gedaan ✓",
     "more": "+ nog {{count}}",
-    "listsHint": "Toon je lijsten hier via hun menu “Op de startpagina tonen”.",
+    "listsHint": "Zet hier een lijst vast met het huisje bovenaan haar pagina.",
     "agenda": "Mijn agenda",
     "lists": "Mijn lijsten",
     "goals": "Mijn doelen",
-    "goalsHint": "Toon je doelen hier vanaf hun pagina."
+    "goalsHint": "Zet hier een doel vast met het huisje bovenaan zijn pagina."
   },
   "notifications": {
     "newHere": "Nieuw",
@@ -622,8 +622,6 @@
     "list": "Lijst",
     "backToLists": "Terug naar de lijsten",
     "share": "De lijst delen",
-    "pin": "Op de startpagina tonen",
-    "unpin": "Van de startpagina halen",
     "moreOptions": "Meer opties",
     "renameList": "De lijst {{name}} hernoemen",
     "edit": "De lijst bewerken",
@@ -1230,7 +1228,6 @@
       "remindersValue": "{{reminder}} · Einddatum: {{due}}",
       "day": "Dag",
       "beforeDue": "Voor de einddatum",
-      "forYouOnly": "Alleen voor jou",
       "repeatsWeekly": "Herhaalt elke week",
       "repeatsMonthly": "Herhaalt elke maand",
       "repeatsYearly": "Herhaalt elk jaar",
@@ -1316,5 +1313,13 @@
       "monthly": "Elke maand",
       "yearly": "Elk jaar"
     }
+  },
+  "homePin": {
+    "pin": "Vastzetten op de startpagina",
+    "unpin": "Van de startpagina halen",
+    "pinnedList": "Lijst vastgezet op de startpagina",
+    "unpinnedList": "Lijst van de startpagina gehaald",
+    "pinnedObjective": "Doel vastgezet op de startpagina",
+    "unpinnedObjective": "Doel van de startpagina gehaald"
   }
 }

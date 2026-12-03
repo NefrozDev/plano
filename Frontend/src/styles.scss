@@ -175,54 +175,6 @@ app-list-detail .header-actions {
   position: relative;
 }
 
-app-list-detail .list-menu {
-  position: absolute;
-  z-index: 20;
-  top: 2.65rem;
-  right: 0;
-  width: 10.5rem;
-  padding: 0.35rem;
-  border: 1px solid var(--color-border);
-  border-radius: 0.7rem;
-  background: white;
-  box-shadow: var(--shadow-card);
-}
-
-app-list-detail .list-menu button {
-  display: flex;
-  width: 100%;
-  gap: 0.6rem;
-  align-items: center;
-  padding: 0.7rem;
-  border: 0;
-  border-radius: 0.45rem;
-  background: transparent;
-  color: var(--color-text);
-  cursor: pointer;
-  font-size: 0.8rem;
-  text-align: left;
-}
-
-app-list-detail .home-pin svg {
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
-}
-
-app-list-detail .home-pin.active {
-  color: var(--color-primary);
-}
-
-app-list-detail .home-pin.active svg {
-  fill: color-mix(in srgb, var(--color-primary) 18%, transparent);
-}
-
-app-list-detail .list-menu button:hover {
-  background: var(--color-surface);
-}
-
 app-list-detail .list-editor {
   position: absolute;
   z-index: 30;
@@ -391,10 +343,6 @@ app-lists .list-card .list-copy .list-sharing small { display: -webkit-box; over
 app-lists button.setting-row { cursor: pointer; }
 app-lists .setting-row input { max-width: 9rem; border: 0; outline: 0; background: transparent; color: #687187; font: inherit; font-size: .79rem; text-align: right; }
 app-lists .setting-row input[type='time'] { width: 5rem; }
-
-app-list-detail .list-menu button + button {
-  border-top: 1px solid #EEF0F4;
-}
 
 app-list-detail .section-sheet-layer {
   position: absolute;

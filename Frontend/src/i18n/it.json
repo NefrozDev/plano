@@ -58,11 +58,11 @@
     "seeList": "vedi la lista",
     "allDone": "Tutto fatto ✓",
     "more": "+ altri {{count}}",
-    "listsHint": "Mostra qui le tue liste dal loro menu «Mostra nella home».",
+    "listsHint": "Fissa qui una lista con la casetta in cima alla sua pagina.",
     "agenda": "La mia agenda",
     "lists": "Le mie liste",
     "goals": "I miei obiettivi",
-    "goalsHint": "Mostra qui i tuoi obiettivi dalla loro pagina."
+    "goalsHint": "Fissa qui un obiettivo con la casetta in cima alla sua pagina."
   },
   "notifications": {
     "newHere": "Nuovo",
@@ -622,8 +622,6 @@
     "list": "Lista",
     "backToLists": "Torna alle liste",
     "share": "Condividi la lista",
-    "pin": "Mostra nella home",
-    "unpin": "Togli dalla home",
     "moreOptions": "Altre opzioni",
     "renameList": "Rinomina la lista {{name}}",
     "edit": "Modifica la lista",
@@ -1230,7 +1228,6 @@
       "remindersValue": "{{reminder}} · Scadenza: {{due}}",
       "day": "Giorno",
       "beforeDue": "Prima della scadenza",
-      "forYouOnly": "Solo per te",
       "repeatsWeekly": "Si ripete ogni settimana",
       "repeatsMonthly": "Si ripete ogni mese",
       "repeatsYearly": "Si ripete ogni anno",
@@ -1316,5 +1313,13 @@
       "monthly": "Ogni mese",
       "yearly": "Ogni anno"
     }
+  },
+  "homePin": {
+    "pin": "Fissa nella home",
+    "unpin": "Togli dalla home",
+    "pinnedList": "Lista fissata nella home",
+    "unpinnedList": "Lista tolta dalla home",
+    "pinnedObjective": "Obiettivo fissato nella home",
+    "unpinnedObjective": "Obiettivo tolto dalla home"
   }
 }

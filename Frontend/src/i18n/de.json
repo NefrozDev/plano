@@ -58,11 +58,11 @@
     "seeList": "Liste ansehen",
     "allDone": "Alles erledigt ✓",
     "more": "+ {{count}} weitere",
-    "listsHint": "Zeige deine Listen hier über ihr Menü „Auf der Startseite zeigen“.",
+    "listsHint": "Hefte hier eine Liste an – mit dem Haus oben auf ihrer Seite.",
     "agenda": "Mein Kalender",
     "lists": "Meine Listen",
     "goals": "Meine Ziele",
-    "goalsHint": "Zeige deine Ziele hier über ihre Seite."
+    "goalsHint": "Hefte hier ein Ziel an – mit dem Haus oben auf seiner Seite."
   },
   "notifications": {
     "newHere": "Neu",
@@ -622,8 +622,6 @@
     "list": "Liste",
     "backToLists": "Zurück zu den Listen",
     "share": "Liste teilen",
-    "pin": "Auf der Startseite zeigen",
-    "unpin": "Von der Startseite nehmen",
     "moreOptions": "Weitere Optionen",
     "renameList": "Liste {{name}} umbenennen",
     "edit": "Liste bearbeiten",
@@ -1230,7 +1228,6 @@
       "remindersValue": "{{reminder}} · Fälligkeit: {{due}}",
       "day": "Tag",
       "beforeDue": "Vor der Fälligkeit",
-      "forYouOnly": "Nur für dich",
       "repeatsWeekly": "Wiederholt sich jede Woche",
       "repeatsMonthly": "Wiederholt sich jeden Monat",
       "repeatsYearly": "Wiederholt sich jedes Jahr",
@@ -1316,5 +1313,13 @@
       "monthly": "Jeden Monat",
       "yearly": "Jedes Jahr"
     }
+  },
+  "homePin": {
+    "pin": "Auf der Startseite anheften",
+    "unpin": "Von der Startseite entfernen",
+    "pinnedList": "Liste auf der Startseite angeheftet",
+    "unpinnedList": "Liste von der Startseite entfernt",
+    "pinnedObjective": "Ziel auf der Startseite angeheftet",
+    "unpinnedObjective": "Ziel von der Startseite entfernt"
   }
 }

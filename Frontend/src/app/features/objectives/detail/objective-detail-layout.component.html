@@ -5,6 +5,7 @@
     [backLabel]="'common.back' | transloco"
     [showHeading]="showTitle()"
   >
+    <app-home-pin-button [pinned]="objective.onHome" (toggled)="setOnHome($event)" />
     <div class="menu-anchor" (focusout)="leaveMenu($event)">
       <button
         #moreButton
@@ -100,3 +101,4 @@
 }
 
 <app-objective-celebration />
+<app-toast [message]="pinNotice()" (dismissed)="pinNotice.set('')" />
