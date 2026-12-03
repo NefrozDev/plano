@@ -9,14 +9,14 @@ import { ListEntryChatComponent } from './list-entry-chat.component';
 
 const CHAT_URL = '/api/v1/lists/list-1/entries/milk/comments';
 
-function comment(id: string, authorId: string | null, body: string): ListEntryComment {
+function comment(id: string, authorId: string | null, body: string, createdAt = '2026-10-14T17:05:00.000Z'): ListEntryComment {
   return {
     id,
     body,
     author: authorId
       ? { id: authorId, name: authorId === OWNER_ID ? 'Ada Lovelace' : 'Bob Martin', avatarVersion: null }
       : null,
-    createdAt: '2026-10-14T17:05:00.000Z',
+    createdAt,
   };
 }
 
@@ -50,8 +50,10 @@ describe('ListEntryChatComponent', () => {
 
   afterEach(() => http.verify());
 
+  /** Bob already read both messages. */
   const conversation: ListEntryChat = {
     following: true,
+    readAt: '2026-10-14T18:00:00.000Z',
     comments: [comment('c1', OWNER_ID, 'Entier ou demi ?'), comment('c2', MEMBER_ID, 'Demi-écrémé.')],
   };
   const messages = () => Array.from(element.querySelectorAll('.messages li'));
@@ -63,16 +65,31 @@ describe('ListEntryChatComponent', () => {
     fixture.detectChanges();
   };
 
-  it('shows the messages oldest first, the signed-in user as "Vous" on their own side', async () => {
+  const bodies = () => messages().map((item) => item.querySelector('.body')?.textContent);
+  const press = (init: KeyboardEventInit) => {
+    const event = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true, ...init });
+    field().dispatchEvent(event);
+    return event;
+  };
+
+  it('shows the messages newest first, the signed-in user as "Vous" on their own side', async () => {
     await render(conversation);
 
-    expect(messages().map((item) => item.querySelector('.body')?.textContent)).toEqual(['Entier ou demi ?', 'Demi-écrémé.']);
-    expect(messages()[0].querySelector('.meta b')?.textContent).toBe('Ada Lovelace');
-    expect(messages()[0].classList).not.toContain('mine');
-    expect(messages()[0].querySelector('app-user-avatar')).not.toBeNull();
-    expect(messages()[1].querySelector('.meta b')?.textContent).toBe('Vous');
-    expect(messages()[1].classList).toContain('mine');
-    expect(messages()[1].querySelector('app-user-avatar')).toBeNull();
+    expect(bodies()).toEqual(['Demi-écrémé.', 'Entier ou demi ?']);
+    expect(messages()[1].querySelector('.meta b')?.textContent).toBe('Ada Lovelace');
+    expect(messages()[1].classList).not.toContain('mine');
+    expect(messages()[1].querySelector('app-user-avatar')).not.toBeNull();
+    expect(messages()[0].querySelector('.meta b')?.textContent).toBe('Vous');
+    expect(messages()[0].classList).toContain('mine');
+    expect(messages()[0].querySelector('app-user-avatar')).toBeNull();
+  });
+
+  it('puts the field above the messages, so the latest are read right under it', async () => {
+    await render(conversation);
+
+    const composer = element.querySelector('.composer') as HTMLElement;
+    const list = element.querySelector('.messages') as HTMLElement;
+    expect(composer.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it('says whether the user is notified of new messages', async () => {
@@ -83,20 +100,20 @@ describe('ListEntryChatComponent', () => {
   });
 
   it('invites to start the talk when there is no message yet', async () => {
-    await render({ comments: [], following: false });
+    await render({ comments: [], following: false, readAt: null });
 
     expect(element.textContent).toContain('Aucun message pour l’instant.');
     expect(followButton().getAttribute('aria-pressed')).toBe('false');
   });
 
   it('names a deleted account', async () => {
-    await render({ comments: [comment('c1', null, 'Bonjour')], following: false });
+    await render({ comments: [comment('c1', null, 'Bonjour')], following: false, readAt: null });
 
     expect(messages()[0].querySelector('.meta b')?.textContent).toBe('Compte supprimé');
   });
 
   it('sends a trimmed message, shows it and empties the field', async () => {
-    await render({ comments: [], following: false });
+    await render({ comments: [], following: false, readAt: null });
     field().value = '  Bio si possible  ';
 
     await submit();
@@ -107,10 +124,132 @@ describe('ListEntryChatComponent', () => {
     await settle();
     fixture.detectChanges();
 
-    expect(messages().map((item) => item.querySelector('.body')?.textContent)).toEqual(['Bio si possible']);
+    expect(bodies()).toEqual(['Bio si possible']);
+    expect(messages()[0].classList).not.toContain('unread');
     expect(field().value).toBe('');
     // Writing follows the chat, as the server records.
     expect(followButton().getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('puts a sent message on top', async () => {
+    await render(conversation);
+    field().value = 'Bio si possible';
+
+    await submit();
+    http.expectOne(CHAT_URL).flush(comment('c3', MEMBER_ID, 'Bio si possible', '2026-10-14T19:00:00.000Z'));
+    await settle();
+    fixture.detectChanges();
+
+    expect(bodies()).toEqual(['Bio si possible', 'Demi-écrémé.', 'Entier ou demi ?']);
+  });
+
+  it('sends the message on Enter, without writing a new line', async () => {
+    await render(conversation);
+    field().value = 'Bio si possible';
+
+    const event = press({});
+    await settle();
+
+    expect(event.defaultPrevented).toBe(true);
+    const request = http.expectOne(CHAT_URL);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ body: 'Bio si possible' });
+    request.flush(comment('c3', MEMBER_ID, 'Bio si possible'));
+    await settle();
+    expect(field().value).toBe('');
+  });
+
+  it('writes a new line on Ctrl+Enter, where the caret is, and sends nothing', async () => {
+    await render(conversation);
+    field().value = 'Bio si possible';
+    field().setSelectionRange(3, 3);
+
+    const event = press({ ctrlKey: true });
+    await settle();
+
+    expect(event.defaultPrevented).toBe(true);
+    expect(field().value).toBe('Bio\n si possible');
+    expect(field().selectionStart).toBe(4);
+    http.expectNone(CHAT_URL);
+  });
+
+  it('lets Shift+Enter write a new line itself and sends nothing', async () => {
+    await render(conversation);
+    field().value = 'Bio';
+
+    const event = press({ shiftKey: true });
+    await settle();
+
+    // Left to the browser, which writes the line break.
+    expect(event.defaultPrevented).toBe(false);
+    http.expectNone(CHAT_URL);
+  });
+
+  it('sends nothing while an input method composes a word', async () => {
+    await render(conversation);
+    field().value = 'にほん';
+
+    const event = press({ isComposing: true });
+    await settle();
+
+    expect(event.defaultPrevented).toBe(false);
+    http.expectNone(CHAT_URL);
+  });
+
+  it('marks the messages of others written since the user last opened the chat', async () => {
+    await render({
+      following: true,
+      readAt: '2026-10-14T17:10:00.000Z',
+      comments: [
+        comment('c1', OWNER_ID, 'Entier ou demi ?', '2026-10-14T17:00:00.000Z'),
+        comment('c2', OWNER_ID, 'Ou du lait d’avoine ?', '2026-10-14T17:20:00.000Z'),
+        comment('c3', MEMBER_ID, 'Demi-écrémé.', '2026-10-14T17:30:00.000Z'),
+      ],
+    });
+
+    expect(messages().map((item) => item.classList.contains('unread'))).toEqual([false, true, false]);
+    expect(messages()[1].querySelector('app-news-dot')).not.toBeNull();
+    expect(element.querySelectorAll('app-news-dot')).toHaveLength(1);
+  });
+
+  it('marks every message of others on a first visit', async () => {
+    await render({ ...conversation, readAt: null });
+
+    expect(messages().map((item) => item.classList.contains('unread'))).toEqual([false, true]);
+  });
+
+  it('keeps the marks when a live update reloads the chat, and marks what it brings', async () => {
+    await render({ ...conversation, readAt: '2026-10-14T17:00:00.000Z' });
+    expect(messages().map((item) => item.classList.contains('unread'))).toEqual([false, true]);
+
+    fixture.componentRef.setInput('commentCount', 3);
+    fixture.detectChanges();
+    // Opening it moved the server's marker: on reload nothing earlier is new any more.
+    http.expectOne(CHAT_URL).flush({
+      ...conversation,
+      readAt: '2026-10-14T18:00:00.000Z',
+      comments: [...conversation.comments, comment('c3', OWNER_ID, 'Merci', '2026-10-14T18:05:00.000Z')],
+    });
+    await settle();
+    fixture.detectChanges();
+
+    expect(bodies()).toEqual(['Merci', 'Demi-écrémé.', 'Entier ou demi ?']);
+    expect(messages().map((item) => item.classList.contains('unread'))).toEqual([true, false, true]);
+  });
+
+  it('forgets the marks of the previous entry when another one is opened', async () => {
+    await render({ ...conversation, readAt: null });
+
+    fixture.componentRef.setInput('entryId', 'eggs');
+    fixture.detectChanges();
+    http
+      .expectOne('/api/v1/lists/list-1/entries/eggs/comments')
+      .flush({ following: false, readAt: '2026-10-14T18:00:00.000Z', comments: [comment('c1', OWNER_ID, 'Bio ?')] });
+    await settle();
+    fixture.detectChanges();
+
+    expect(bodies()).toEqual(['Bio ?']);
+    expect(messages()[0].classList).not.toContain('unread');
   });
 
   it('sends nothing for a blank message', async () => {
@@ -174,8 +313,8 @@ describe('ListEntryChatComponent', () => {
   it('lets a member remove only their own messages', async () => {
     await render(conversation);
 
-    expect(messages()[0].querySelector('.remove')).toBeNull();
-    (messages()[1].querySelector('.remove') as HTMLButtonElement).click();
+    expect(messages()[1].querySelector('.remove')).toBeNull();
+    (messages()[0].querySelector('.remove') as HTMLButtonElement).click();
     await settle();
     fixture.detectChanges();
     const request = http.expectOne(`${CHAT_URL}/c2`);
@@ -184,7 +323,7 @@ describe('ListEntryChatComponent', () => {
     await settle();
     fixture.detectChanges();
 
-    expect(messages().map((item) => item.querySelector('.body')?.textContent)).toEqual(['Entier ou demi ?']);
+    expect(bodies()).toEqual(['Entier ou demi ?']);
   });
 
   it('lets the owner remove anyone’s message', async () => {

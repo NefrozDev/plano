@@ -139,6 +139,8 @@ function listWithChat(): ListDetail {
 
 const milkChat: ListEntryChat = {
   following: true,
+  // Bob's question came after the user last opened it: it shows as new.
+  readAt: '2026-10-14T17:00:00Z',
   comments: [
     {
       id: 'comment-1',
