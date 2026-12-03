@@ -88,7 +88,12 @@ export class ObjectiveCalendarComponent {
   }
 
   formatValue(session: ObjectiveSessionEntry): string {
-    return `${formatNumber(session.value)} ${this.objective()?.metric?.unit ?? ''}`;
+    return `${formatNumber(session.value)} ${this.objective()?.metric?.unit ?? ''}`.trim();
+  }
+
+  /** Entries added without a note are named by their value. */
+  sessionName(session: ObjectiveSessionEntry): string {
+    return session.label || this.formatValue(session);
   }
 
   defaultStatus(): ObjectiveSessionStatus {
@@ -119,7 +124,8 @@ export class ObjectiveCalendarComponent {
     const added = await this.store.addSession(objective.id, {
       date: this.selected(),
       status,
-      label: label.trim() || t(SESSION_STATUS_LABELS[status]),
+      // A value speaks for itself; only a rest or a miss needs its status as a name.
+      label: label.trim() || (counts ? '' : t(SESSION_STATUS_LABELS[status])),
       value: counts ? value : 0,
       ...(duration > 0 ? { durationMinutes: Math.round(duration) } : {}),
     });

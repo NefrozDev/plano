@@ -78,6 +78,43 @@
       }
     </section>
 
+    @if (objective.completion === 'metric' && canContribute() && objective.status !== 'paused') {
+      <form class="quick-add" aria-labelledby="quick-add-title" (submit)="$event.preventDefault(); quickAdd(quickValue, quickNote)">
+        <h3 id="quick-add-title">{{ 'objectives.quickAdd.heading' | transloco }}</h3>
+        <div class="quick-add-fields">
+          <label class="with-unit">
+            <input
+              #quickValue
+              type="number"
+              min="0"
+              step="any"
+              inputmode="decimal"
+              [attr.aria-label]="'objectives.quickAdd.value' | transloco"
+              aria-describedby="quick-add-hint"
+              [attr.aria-invalid]="quickAddError() ? true : null"
+              [attr.aria-errormessage]="quickAddError() ? 'quick-add-error' : null"
+              (input)="quickAddError.set('')"
+            />
+            @if (objective.metric?.unit; as unit) {
+              <span>{{ unit }}</span>
+            }
+          </label>
+          <input
+            #quickNote
+            class="note"
+            maxlength="60"
+            [attr.aria-label]="'objectives.quickAdd.note' | transloco"
+            [placeholder]="'objectives.quickAdd.note' | transloco"
+          />
+          <button type="submit" class="primary" [disabled]="adding()">{{ 'objectives.quickAdd.submit' | transloco }}</button>
+        </div>
+        @if (quickAddError()) {
+          <p id="quick-add-error" class="field-error" role="alert">{{ quickAddError() }}</p>
+        }
+        <p id="quick-add-hint" class="hint">{{ 'objectives.quickAdd.hint' | transloco }}</p>
+      </form>
+    }
+
     @if (view.tiles.length > 1) {
       <section class="tiles" [attr.aria-label]="'objectives.stats.keyFigures' | transloco">
         @for (tile of view.tiles; track tile.label) {

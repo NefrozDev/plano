@@ -181,7 +181,7 @@ describe('ObjectiveSummaryComponent', () => {
   describe('key figures', () => {
     it('adapts them to the completion mode and deadline', async () => {
       await show(metricDetail({ dueDate: '2026-11-30' }));
-      expect(tiles()).toEqual(['6,5 km Meilleure valeur', '2 Séances', '46 jours Restants']);
+      expect(tiles()).toEqual(['6,5 km Meilleure valeur', '2 Ajouts', '46 jours Restants']);
 
       await show(metricDetail({ metric: { unit: 'km', target: 10, aggregation: 'sum' } }));
       expect(tiles()[0]).toBe('6,5 km Cumulé');
@@ -229,6 +229,98 @@ describe('ObjectiveSummaryComponent', () => {
     it('hides the section when there is only a deadline to tell', async () => {
       await show(objectiveDetail());
       expect(element.querySelector('.tiles')).toBeNull();
+    });
+  });
+
+  describe('quick add', () => {
+    const form = () => element.querySelector('.quick-add') as HTMLFormElement | null;
+    const value = () => form()?.querySelector('input[type="number"]') as HTMLInputElement;
+    const note = () => form()?.querySelector('.note') as HTMLInputElement;
+    const saving = () =>
+      metricDetail({
+        title: 'Économiser',
+        metric: { unit: '€', target: 1000, aggregation: 'sum' },
+        amount: { current: 50, target: 1000, unit: '€' },
+      });
+    const submit = () => {
+      form()?.dispatchEvent(new Event('submit', { cancelable: true }));
+      fixture.detectChanges();
+    };
+
+    it('adds an amount done today, without the calendar, and says so', async () => {
+      await show(saving());
+      expect(form()?.textContent).toContain('€');
+      value().value = '25.5';
+      note().value = '  Prime ';
+      submit();
+
+      const request = http.expectOne('/api/v1/objectives/obj-1/sessions');
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual({ date: '2026-10-15', status: 'done', label: 'Prime', value: 25.5 });
+      // A second submit while the first is on its way sends nothing more.
+      submit();
+      request.flush(saving());
+      await settleObjectives();
+      fixture.detectChanges();
+
+      expect(value().value).toBe('');
+      expect(note().value).toBe('');
+      expect(component.notice()).toBe('Ajouté : 25,5 €');
+    });
+
+    it('sends no note when none is typed', async () => {
+      await show(saving());
+      value().value = '10';
+      submit();
+
+      const request = http.expectOne('/api/v1/objectives/obj-1/sessions');
+      expect(request.request.body).toEqual({ date: '2026-10-15', status: 'done', label: '', value: 10 });
+      request.flush(saving());
+      await settleObjectives();
+    });
+
+    it('refuses an empty or zero amount without calling the API', async () => {
+      await show(saving());
+      submit();
+      expect(element.querySelector('.quick-add .field-error')?.textContent).toContain('supérieure à 0');
+      expect(value().getAttribute('aria-invalid')).toBe('true');
+      expect(document.activeElement).toBe(value());
+
+      value().value = '0';
+      submit();
+      http.expectNone('/api/v1/objectives/obj-1/sessions');
+
+      // Typing again clears the error.
+      value().dispatchEvent(new Event('input'));
+      fixture.detectChanges();
+      expect(element.querySelector('.quick-add .field-error')).toBeNull();
+      expect(value().hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    it('keeps what was typed when the API refuses', async () => {
+      await show(saving());
+      value().value = '10';
+      submit();
+      http.expectOne('/api/v1/objectives/obj-1/sessions').flush(null, { status: 500, statusText: 'Error' });
+      await settleObjectives();
+      fixture.detectChanges();
+
+      expect(value().value).toBe('10');
+      expect(component.notice()).toBe('');
+    });
+
+    it('is offered only to those who contribute, on a running figure objective', async () => {
+      await show(metricDetail({ role: 'viewer' }));
+      expect(form()).toBeNull();
+
+      await show(metricDetail({ status: 'paused' }));
+      expect(form()).toBeNull();
+
+      await show(habitDetail());
+      expect(form()).toBeNull();
+
+      await show(metricDetail({ role: 'contributor' }));
+      expect(form()).not.toBeNull();
     });
   });
 

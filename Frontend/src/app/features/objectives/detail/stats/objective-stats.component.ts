@@ -184,17 +184,20 @@ export class ObjectiveStatsComponent {
     const missed = objective.sessions.filter((session) => session.status === 'missed').length;
     const minutes = done.reduce((total, session) => total + (session.durationMinutes ?? 0), 0);
     const average = done.length ? done.reduce((total, session) => total + session.value, 0) / done.length : 0;
-    const attendance = done.length + missed ? Math.round((done.length / (done.length + missed)) * 100) : 0;
-    return [
+    const tiles = [
       {
-        value: `${formatNumber(objective.amount?.current ?? 0)} ${unit}`,
+        value: `${formatNumber(objective.amount?.current ?? 0)} ${unit}`.trim(),
         label: t(objective.metric?.aggregation === 'max' ? 'objectives.stats.best' : 'objectives.stats.total'),
       },
-      minutes
-        ? { value: formatDuration(minutes), label: t('objectives.stats.time') }
-        : { value: formatNumber(done.length), label: t('objectives.stats.sessions') },
-      { value: `${formatNumber(average)} ${unit}`, label: t('objectives.stats.average') },
-      { value: t('objectives.percent', { percent: attendance }), label: t('objectives.stats.attendance') },
+      { value: formatNumber(done.length), label: t('objectives.stats.sessions') },
+      { value: `${formatNumber(average)} ${unit}`.trim(), label: t('objectives.stats.average') },
     ];
+    // Time and attendance only mean something to those who log durations or misses.
+    if (minutes) tiles.push({ value: formatDuration(minutes), label: t('objectives.stats.time') });
+    if (missed) {
+      const attendance = Math.round((done.length / (done.length + missed)) * 100);
+      tiles.push({ value: t('objectives.percent', { percent: attendance }), label: t('objectives.stats.attendance') });
+    }
+    return tiles;
   }
 }

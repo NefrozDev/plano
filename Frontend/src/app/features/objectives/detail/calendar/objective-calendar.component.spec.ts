@@ -33,8 +33,8 @@ describe('ObjectiveCalendarComponent', () => {
     (element.querySelector('.add-session') as HTMLButtonElement | null)?.click();
     fixture.detectChanges();
     const inputs = element.querySelectorAll<HTMLInputElement>('.session-form input');
-    inputs[0].value = label;
-    inputs[1].value = value;
+    inputs[0].value = value;
+    inputs[1].value = label;
     inputs[2].value = duration;
     const select = element.querySelector('.session-form select') as HTMLSelectElement;
     select.value = status;
@@ -114,6 +114,44 @@ describe('ObjectiveCalendarComponent', () => {
       expect(element.querySelector('.session-form')).toBeNull();
     });
 
+    it('folds the duration and status away, except for a day to come', () => {
+      (element.querySelector('.add-session') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      const details = () => element.querySelector('.more-details') as HTMLDetailsElement;
+      expect(details().open).toBe(false);
+      // Folded, the status still defaults to done for today.
+      expect((element.querySelector('.session-form select') as HTMLSelectElement).value).toBe('done');
+
+      component.selectDay('2026-10-20');
+      fixture.detectChanges();
+      (element.querySelector('.add-session') as HTMLButtonElement).click();
+      fixture.detectChanges();
+      expect(details().open).toBe(true);
+    });
+
+    it('adds a value without a note, then names it by its value', async () => {
+      fill('', '6', 'done');
+
+      const request = http.expectOne('/api/v1/objectives/obj-1/sessions');
+      expect(request.request.body).toEqual({ date: '2026-10-15', status: 'done', label: '', value: 6 });
+      const base = metricDetail();
+      request.flush(
+        metricDetail({
+          sessions: [
+            ...base.sessions,
+            { id: 'quick', date: '2026-10-15', status: 'done', label: '', value: 6, durationMinutes: null, author: null },
+          ],
+        }),
+      );
+      await settleObjectives();
+      fixture.detectChanges();
+
+      expect(element.querySelector('.session strong')?.textContent).toBe('6 km');
+      // The value is not repeated beside its own name.
+      expect(element.querySelector('.session b')).toBeNull();
+      expect(element.querySelector('.session button')?.getAttribute('aria-label')).toBe('Supprimer 6 km');
+    });
+
     it('gives a rest day no value and a default label', () => {
       component.selectDay('2026-10-16');
       fill('', '', 'rest');
@@ -138,7 +176,7 @@ describe('ObjectiveCalendarComponent', () => {
       expect(component.defaultStatus()).toBe('planned');
 
       fill('Sortie', '5', 'done');
-      expect(element.querySelector('.field-error')?.textContent).toContain('future');
+      expect(element.querySelector('.field-error')?.textContent).toContain('dans le futur');
       http.expectNone('/api/v1/objectives/obj-1/sessions');
 
       (element.querySelector('.secondary') as HTMLButtonElement).click();
@@ -232,6 +270,6 @@ describe('ObjectiveCalendarComponent without an objective', () => {
         durationMinutes: null,
         author: null,
       }),
-    ).toBe('5 ');
+    ).toBe('5');
   });
 });

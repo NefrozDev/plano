@@ -37,3 +37,7 @@
 .form-actions button { min-height: 2.6rem; border-radius: .6rem; cursor: pointer; font-weight: 700; }
 .secondary { border: 1px solid #c9d5f5; background: white; color: var(--color-primary); }
 .primary { border: 0; background: var(--color-primary); color: white; }
+.session-form > .with-unit, .more-details { grid-column: 1 / -1; }
+.more-details { display: grid; gap: .5rem; }
+.more-details[open] { grid-template-columns: 1fr 1fr; }
+.more-details summary { grid-column: 1 / -1; min-height: 1.5rem; color: var(--color-primary); cursor: pointer; font-size: .74rem; font-weight: 700; }

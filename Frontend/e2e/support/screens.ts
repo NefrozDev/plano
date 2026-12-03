@@ -141,6 +141,7 @@ export const screens: Screen[] = [
   { name: 'objectives filters', url: '/objectives/filters' },
   { name: 'objectives settings', url: '/objectives/settings' },
   { name: 'objective', url: '/objectives/obj-1' },
+  { name: 'objective with figures', url: '/objectives/obj-metric' },
   { name: 'objective calendar', url: '/objectives/obj-1/calendar' },
   { name: 'objective stats', url: '/objectives/obj-metric/stats' },
   { name: 'objective activity', url: '/objectives/obj-1/activity' },

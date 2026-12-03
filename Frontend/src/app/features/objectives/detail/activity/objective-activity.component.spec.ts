@@ -101,7 +101,7 @@ describe('ObjectiveActivityComponent', () => {
     it('says who did what and when', async () => {
       await setUp([], [entry({ kind: 'session', detail: '3 km · Sortie' })]);
 
-      expect(lines()[0]).toContain('Ada Lovelace a ajouté une séance : 3 km · Sortie');
+      expect(lines()[0]).toContain('Ada Lovelace a ajouté 3 km · Sortie');
       expect(element.querySelector('.history small')?.textContent).toBe('14 oct. 2026 à 09:30');
     });
 

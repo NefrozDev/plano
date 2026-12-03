@@ -54,8 +54,9 @@ describe('ObjectiveStatsComponent', () => {
     // 2 runs done (77 min, 12.5 km in total) and 1 missed; the planned one does not count.
     expect(tiles()).toEqual([
       '6,5 km | Meilleure valeur',
+      '2 | Ajouts',
+      '6,3 km | Moyenne par ajout',
       '1 h 17 | Temps total',
-      '6,3 km | Moyenne par séance',
       '67 % | Assiduité',
     ]);
   });
@@ -133,14 +134,15 @@ describe('ObjectiveStatsComponent', () => {
       }),
     );
 
-    expect(tiles().slice(0, 2)).toEqual(['450 € | Total cumulé', '3 | Séances réalisées']);
+    // A saving logs neither durations nor misses: no time, no attendance.
+    expect(tiles()).toEqual(['450 € | Total cumulé', '3 | Ajouts', '150 € | Moyenne par ajout']);
     expect(component.chart()?.points.map((point) => point.value)).toEqual([150, 300, 450]);
   });
 
   it('handles a single session, no session and other modes', async () => {
     await show(metricDetail({ sessions: [], amount: { current: 0, target: 10, unit: 'km' } }));
     expect(element.querySelector('.chart-card .empty')).not.toBeNull();
-    expect(tiles()[3]).toBe('0 % | Assiduité');
+    expect(tiles()).toEqual(['0 km | Meilleure valeur', '0 | Ajouts', '0 km | Moyenne par ajout']);
 
     await show(metricDetail({ sessions: [session('2026-10-15', 1)] }));
     expect(component.chart()?.xLabels.length).toBe(1);

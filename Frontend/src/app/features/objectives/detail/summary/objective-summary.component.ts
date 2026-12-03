@@ -100,8 +100,11 @@ export class ObjectiveSummaryComponent {
   );
   /** The sub-objective being ticked, so a double tap sends one request. */
   readonly toggling = signal('');
-  /** Why a sub-objective did not slide; empty when there is nothing to say. */
+  /** Why a sub-objective did not slide, or what was just added; empty when there is nothing to say. */
   readonly notice = signal('');
+  /** Why the quick add refused its value; empty when it is fine. */
+  readonly quickAddError = signal('');
+  readonly adding = signal(false);
 
   readonly isOwner = computed(() => this.objective()?.role === 'owner');
   readonly canContribute = computed(() => {
@@ -174,6 +177,35 @@ export class ObjectiveSummaryComponent {
   setProgress(percent: number): void {
     const objective = this.objective();
     if (objective) void this.store.setProgress(objective.id, percent);
+  }
+
+  /**
+   * Adds a value to a figure objective (money saved, pages read) as done today,
+   * without going through the calendar, which stays there for another day.
+   */
+  async quickAdd(valueInput: HTMLInputElement, noteInput: HTMLInputElement): Promise<void> {
+    const objective = this.objective();
+    if (!objective || this.adding()) return;
+    const value = valueInput.valueAsNumber;
+    if (!(value > 0)) {
+      this.quickAddError.set(t('objectives.calendar.valueError'));
+      valueInput.focus();
+      return;
+    }
+    this.quickAddError.set('');
+    this.adding.set(true);
+    const added = await this.store.addSession(objective.id, {
+      date: this.store.today(),
+      status: 'done',
+      label: noteInput.value.trim(),
+      value,
+    });
+    this.adding.set(false);
+    if (!added) return;
+    valueInput.value = '';
+    noteInput.value = '';
+    const unit = objective.metric?.unit ?? '';
+    this.notice.set(t('objectives.quickAdd.added', { value: `${formatNumber(value)} ${unit}`.trim() }));
   }
 
   toggleCompleted(): void {

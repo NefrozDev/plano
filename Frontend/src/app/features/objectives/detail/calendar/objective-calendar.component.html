@@ -42,12 +42,12 @@
       @for (session of selectedSessions(); track session.id) {
         <div class="session">
           <i [class]="'marker ' + session.status" aria-hidden="true"></i>
-          <span><strong>{{ session.label }}</strong><small>{{ statusLabels[session.status] | transloco }}@if (session.author; as author) { · {{ author.name }} }</small></span>
-          @if (session.status === 'done' || session.status === 'planned') {
+          <span><strong>{{ sessionName(session) }}</strong><small>{{ statusLabels[session.status] | transloco }}@if (session.author; as author) { · {{ author.name }} }</small></span>
+          @if (session.label && (session.status === 'done' || session.status === 'planned')) {
             <b>{{ formatValue(session) }}</b>
           }
           @if (canRemove(session)) {
-            <button type="button" [attr.aria-label]="'objectives.calendar.delete' | transloco: { label: session.label }" (click)="removeSession(session.id)">×</button>
+            <button type="button" [attr.aria-label]="'objectives.calendar.delete' | transloco: { label: sessionName(session) }" (click)="removeSession(session.id)">×</button>
           }
         </div>
       } @empty {
@@ -61,20 +61,24 @@
           class="session-form"
           (submit)="$event.preventDefault(); addSession(label.value, value.valueAsNumber, duration.valueAsNumber, $any(statusSelect.value))"
         >
-          <input #label [attr.aria-label]="'objectives.calendar.sessionLabel' | transloco" maxlength="60" [placeholder]="'objectives.calendar.sessionPlaceholder' | transloco" />
           <label class="with-unit">
-            <input #value type="number" min="0" step="0.1" [attr.aria-label]="'objectives.calendar.value' | transloco" />
+            <input #value type="number" min="0" step="any" inputmode="decimal" [attr.aria-label]="'objectives.calendar.value' | transloco" />
             <span>{{ objective.metric?.unit }}</span>
           </label>
-          <label class="with-unit">
-            <input #duration type="number" min="0" step="1" [attr.aria-label]="'objectives.calendar.duration' | transloco" />
-            <span>{{ 'objectives.calendar.minutes' | transloco }}</span>
-          </label>
-          <select #statusSelect [attr.aria-label]="'objectives.calendar.status' | transloco">
-            @for (option of statuses; track option[0]) {
-              <option [value]="option[0]" [selected]="option[0] === defaultStatus()">{{ option[1] | transloco }}</option>
-            }
-          </select>
+          <input #label [attr.aria-label]="'objectives.calendar.sessionLabel' | transloco" maxlength="60" [placeholder]="'objectives.calendar.sessionPlaceholder' | transloco" />
+          <!-- Durations and statuses serve sport-like goals; a saving needs neither. -->
+          <details class="more-details" [open]="defaultStatus() === 'planned'">
+            <summary>{{ 'objectives.calendar.moreDetails' | transloco }}</summary>
+            <label class="with-unit">
+              <input #duration type="number" min="0" step="1" [attr.aria-label]="'objectives.calendar.duration' | transloco" />
+              <span>{{ 'objectives.calendar.minutes' | transloco }}</span>
+            </label>
+            <select #statusSelect [attr.aria-label]="'objectives.calendar.status' | transloco">
+              @for (option of statuses; track option[0]) {
+                <option [value]="option[0]" [selected]="option[0] === defaultStatus()">{{ option[1] | transloco }}</option>
+              }
+            </select>
+          </details>
           @if (formError()) {
             <p class="field-error" role="alert">{{ formError() }}</p>
           }
