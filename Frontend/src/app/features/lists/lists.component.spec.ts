@@ -350,6 +350,30 @@ describe('ListsComponent', () => {
     request.flush(listSettings({ defaultView: 'grid' }));
   });
 
+  it('wraps a long name inside its card in the grid layout, up to three lines', () => {
+    (element.querySelector('app-view-switch .grid') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    http.expectOne('/api/v1/settings/lists').flush(listSettings({ defaultView: 'grid' }));
+    fixture.detectChanges();
+    element.style.display = 'block';
+    element.style.width = '360px';
+    const card = element.querySelector('.list-item[data-list-id="courses"] .list-card') as HTMLElement;
+    const name = card.querySelector('.list-copy strong') as HTMLElement;
+    const oneLine = name.getBoundingClientRect().height;
+
+    name.textContent = 'Quand les listes sont en format cube et que le titre est trop long, il passe à la ligne';
+    const wrapped = name.getBoundingClientRect();
+    const box = card.getBoundingClientRect();
+    expect(wrapped.height).toBeGreaterThan(oneLine * 1.5);
+    expect(wrapped.left).toBeGreaterThanOrEqual(box.left);
+    expect(wrapped.right).toBeLessThanOrEqual(box.right);
+
+    // One endless word breaks too, and a very long name stops at three lines.
+    name.textContent = 'x'.repeat(500);
+    expect(name.getBoundingClientRect().right).toBeLessThanOrEqual(card.getBoundingClientRect().right);
+    expect(name.getBoundingClientRect().height).toBeLessThanOrEqual(oneLine * 3.5);
+  });
+
   it('opens the settings and applies overview preferences', () => {
     component.openSettings();
     component.toggleSetting('showCounts');

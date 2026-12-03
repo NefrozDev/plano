@@ -30,8 +30,9 @@
 .lists-content.grid-view { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; align-content: start; }
 .grid-view .list-card { min-height: 12.5rem; grid-template-columns: 1fr; grid-template-rows: 3.5rem auto auto; gap: .55rem; justify-items: center; margin: 0; padding: 1.2rem .9rem; text-align: center; }
 .grid-view .list-icon { --list-icon-size: 3rem; }
-.grid-view .list-copy { justify-items: center; }
-.grid-view .list-copy strong { font-size: .88rem; }
+.grid-view .list-copy { width: 100%; justify-items: center; }
+/* A card is narrow: the name wraps, up to three lines, instead of overflowing it. */
+.grid-view .list-copy strong { display: -webkit-box; font-size: .88rem; line-height: 1.3; overflow-wrap: anywhere; white-space: normal; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; }
 .grid-view .list-copy small { display: none; }
 .grid-view .list-progress { width: 100%; align-self: auto; align-content: center; gap: .7rem; justify-items: center; }
 .grid-view .list-progress i { width: 100%; }
