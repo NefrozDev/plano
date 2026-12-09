@@ -198,7 +198,27 @@ describe('ObjectiveSummaryComponent', () => {
       expect(new Set(labels).size).toBe(labels.length);
     });
 
-    it('counts only the signed-in person’s days', async () => {
+    it('counts the days of the current period, as the bar does', async () => {
+      // A pace turned on later: days checked before the period no longer count.
+      await show(
+        habitDetail({
+          recurrence: 'monthly',
+          amount: { current: 2, target: 30, unit: '' },
+          checkIns: ['2026-11-07', '2026-11-08', '2026-11-09', '2026-12-04', '2026-12-05'].map((date) => ({
+            date,
+            userId: 'user-ada',
+          })),
+        }),
+      );
+      expect(tiles()[0]).toBe('2 Jours réussis');
+      // The best streak stays a record of every day.
+      expect(tiles()[1]).toBe('3 j Meilleure série');
+
+      await show(habitDetail({ amount: null }));
+      expect(tiles()[0]).toBe('0 Jours réussis');
+    });
+
+    it('takes the best streak from the signed-in person’s days only', async () => {
       await show(
         habitDetail({
           checkIns: [
@@ -208,7 +228,7 @@ describe('ObjectiveSummaryComponent', () => {
           ],
         }),
       );
-      expect(tiles()[0]).toBe('1 Jours réussis');
+      expect(tiles()[1]).toBe('1 j Meilleure série');
     });
 
     it('gives the state of the deadline', async () => {

@@ -276,7 +276,8 @@ export class ObjectiveSummaryComponent {
           .filter(({ userId }) => userId === this.store.currentUserId())
           .map(({ date }) => date);
         return [
-          { value: formatNumber(mine.length), label: t('objectives.habit.successes') },
+          // The bar's own count: only the current period's days, as the server judges it.
+          { value: formatNumber(objective.amount?.current ?? 0), label: t('objectives.habit.successes') },
           { value: `${formatNumber(longestStreak(mine))} ${t('objectives.summary.daysShort')}`, label: t('objectives.habit.bestStreak') },
         ];
       }
