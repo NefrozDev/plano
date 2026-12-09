@@ -123,7 +123,8 @@ describe('ObjectiveHabitComponent', () => {
         }),
       );
 
-      expect(tiles()).toEqual(['1 / 2 Cette semaine', '1 / 2 Semaines réussies', '3 Jours réussis']);
+      // No count of days beside the period's: the month shown in the calendar is not the period.
+      expect(tiles()).toEqual(['1 / 2 Cette semaine', '1 / 2 Semaines réussies', '2 Meilleure série']);
       expect(element.querySelector('.stats')?.textContent).not.toContain('Taux de réussite');
       // Days of past weeks stay in the calendar.
       expect(element.querySelectorAll('.day.checked').length).toBe(3);
@@ -132,7 +133,7 @@ describe('ObjectiveHabitComponent', () => {
     it('names the period of a monthly habit, with nothing reached yet', async () => {
       await setUp(habitDetail({ recurrence: 'monthly', amount: { current: 0, target: 8, unit: 'jours' }, periods: [] }));
 
-      expect(tiles()).toEqual(['0 / 8 Ce mois-ci', '0 / 0 Mois réussis', '3 Jours réussis']);
+      expect(tiles()).toEqual(['0 / 8 Ce mois-ci', '0 / 0 Mois réussis', '2 Meilleure série']);
     });
   });
 

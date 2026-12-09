@@ -262,7 +262,10 @@ export class ObjectiveSummaryComponent {
     switch (objective.completion) {
       case 'metric': {
         const metric = objective.metric;
-        const done = objective.sessions.filter((session) => session.status === 'done').length;
+        const periodStart = objective.periodStart ?? '';
+        const done = objective.sessions.filter(
+          (session) => session.status === 'done' && session.date >= periodStart,
+        ).length;
         return [
           {
             value: `${formatNumber(objective.amount?.current ?? 0)} ${metric?.unit ?? ''}`,

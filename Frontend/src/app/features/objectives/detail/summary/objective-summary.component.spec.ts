@@ -198,6 +198,15 @@ describe('ObjectiveSummaryComponent', () => {
       expect(new Set(labels).size).toBe(labels.length);
     });
 
+    it('counts the entries of the current period, as the bar does', async () => {
+      await show(metricDetail({ recurrence: 'weekly', periodStart: '2026-10-13' }));
+      expect(tiles()[1]).toBe('1 Ajouts');
+
+      // The first day of the period counts.
+      await show(metricDetail({ recurrence: 'weekly', periodStart: '2026-10-12' }));
+      expect(tiles()[1]).toBe('2 Ajouts');
+    });
+
     it('counts the days of the current period, as the bar does', async () => {
       // A pace turned on later: days checked before the period no longer count.
       await show(

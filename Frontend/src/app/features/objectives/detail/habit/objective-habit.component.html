@@ -41,7 +41,8 @@
       @if (period(); as period) {
         <div><strong>{{ period.done }} / {{ period.target }}</strong><span>{{ period.current | transloco }}</span></div>
         <div><strong>{{ period.reachedCount }} / {{ period.pastCount }}</strong><span>{{ period.reached | transloco }}</span></div>
-        <div><strong>{{ stats().successes }}</strong><span>{{ 'objectives.habit.successes' | transloco }}</span></div>
+        <!-- No other count of days: the month shown in the calendar is not the period. -->
+        <div><strong>{{ stats().bestStreak }}</strong><span>{{ 'objectives.habit.bestStreak' | transloco }}</span></div>
       } @else {
         <!-- The same days as the bar, then this month's: a percentage of each read as two contradicting rates. -->
         <div><strong>{{ objective.amount?.current ?? 0 }} / {{ objective.amount?.target ?? objective.habitTargetDays ?? 0 }}</strong><span>{{ 'objectives.habit.towardGoal' | transloco }}</span></div>
