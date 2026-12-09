@@ -3,7 +3,11 @@ import type {
   ObjectiveRecurrence,
 } from '@plano/common';
 import { ObjectivePeriod } from './entities/objective-period.entity';
-import { periodStartAfter } from './objective-recurrence.service';
+import { Objective } from './entities/objective.entity';
+import {
+  currentPeriodStart,
+  periodStartAfter,
+} from './objective-recurrence.service';
 import {
   createObjectivesTestBed,
   objectiveDetails,
@@ -26,6 +30,38 @@ describe('periodStartAfter', () => {
   it('goes a year on', () => {
     expect(periodStartAfter('2026-10-15', 'yearly')).toBe('2027-10-15');
     expect(periodStartAfter('2024-02-29', 'yearly')).toBe('2025-02-28');
+  });
+});
+
+describe('currentPeriodStart', () => {
+  it('is the last period start counted from the objective’s start, up to today', () => {
+    expect(currentPeriodStart('2026-11-04', 'monthly', '2026-12-07')).toBe(
+      '2026-12-04',
+    );
+    expect(currentPeriodStart('2026-10-01', 'weekly', '2026-10-20')).toBe(
+      '2026-10-15',
+    );
+    expect(currentPeriodStart('2024-06-10', 'yearly', '2026-06-09')).toBe(
+      '2025-06-10',
+    );
+  });
+
+  it('is the start itself on its first day, or before it', () => {
+    expect(currentPeriodStart('2026-10-01', 'weekly', '2026-10-01')).toBe(
+      '2026-10-01',
+    );
+    expect(currentPeriodStart('2026-12-20', 'monthly', '2026-12-09')).toBe(
+      '2026-12-20',
+    );
+  });
+
+  it('starts on the very day a period ends', () => {
+    expect(currentPeriodStart('2026-10-01', 'weekly', '2026-10-08')).toBe(
+      '2026-10-08',
+    );
+    expect(currentPeriodStart('2026-01-31', 'monthly', '2026-03-31')).toBe(
+      '2026-03-31',
+    );
   });
 });
 
@@ -86,9 +122,9 @@ describe('ObjectiveRecurrenceService', () => {
       ).rejects.toThrow('Only a top-level goal');
     });
 
-    it('starts a new period today when turned on later, without losing anything yet', async () => {
+    it('keeps a manual bar when turned on later, and restarts nothing at once', async () => {
       const objective = await create({
-        startDate: '2020-01-01',
+        startDate: '2020-01-15',
         completion: 'manual',
       });
       await bed.tracking.setProgress(objective.id, bed.ada, { percent: 40 });
@@ -96,10 +132,79 @@ describe('ObjectiveRecurrenceService', () => {
       const updated = await bed.objectives.update(objective.id, bed.ada, {
         recurrence: 'monthly',
       });
+      await restart(objective.id, '2026-10-01');
 
       // Started years ago, but nothing restarts on the next read.
       expect(updated.percent).toBe(40);
       expect((await read(objective.id)).periods).toEqual([]);
+      expect(
+        (
+          await bed.dataSource.manager.findOneByOrFail(Objective, {
+            id: objective.id,
+          })
+        ).periodStart,
+      ).toBe('2026-09-15');
+    });
+
+    it('counts the days of the current period when turned on later, on the cadence of its start', async () => {
+      setToday('2026-11-04');
+      const objective = await create({
+        startDate: '2026-11-04',
+        completion: 'habit',
+        habitTargetDays: 10,
+      });
+      for (const date of ['2026-11-07', '2026-12-04', '2026-12-06']) {
+        setToday(date);
+        await bed.tracking.setCheckIn(objective.id, date, bed.ada, true);
+      }
+      setToday('2026-12-07');
+
+      const updated = await bed.objectives.update(objective.id, bed.ada, {
+        recurrence: 'monthly',
+      });
+
+      // The period it would be in had it always repeated: from 4 December.
+      expect(updated.amount).toEqual({ current: 2, target: 10, unit: '' });
+      expect(updated.percent).toBe(20);
+      expect(updated.periods).toEqual([]);
+      await restart(objective.id, '2026-12-07');
+      expect((await read(objective.id)).periods).toEqual([]);
+      await restart(objective.id, '2027-01-04');
+      expect((await read(objective.id)).periods).toMatchObject([
+        { startDate: '2026-12-04', endDate: '2027-01-03', percent: 20 },
+      ]);
+    });
+
+    it('waits for a start still to come when turned on before it', async () => {
+      const objective = await create({ startDate: '2026-10-20' });
+
+      await bed.objectives.update(objective.id, bed.ada, {
+        recurrence: 'weekly',
+      });
+
+      expect(
+        (
+          await bed.dataSource.manager.findOneByOrFail(Objective, {
+            id: objective.id,
+          })
+        ).periodStart,
+      ).toBe('2026-10-20');
+    });
+
+    it('keeps the current period when the pace changes while on', async () => {
+      const objective = await recurring('weekly', { completion: 'manual' });
+
+      await bed.objectives.update(objective.id, bed.ada, {
+        recurrence: 'monthly',
+      });
+
+      expect(
+        (
+          await bed.dataSource.manager.findOneByOrFail(Objective, {
+            id: objective.id,
+          })
+        ).periodStart,
+      ).toBe('2026-10-01');
     });
 
     it('can be turned off, which counts everything again', async () => {

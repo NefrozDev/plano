@@ -21,7 +21,10 @@ import { ObjectiveAccessService } from './objective-access.service';
 import { ObjectiveChangesService } from './objective-changes.service';
 import { ObjectiveMembersService } from './objective-members.service';
 import { ObjectivePreferencesService } from './objective-preferences.service';
-import { ObjectiveRecurrenceService } from './objective-recurrence.service';
+import {
+  currentPeriodStart,
+  ObjectiveRecurrenceService,
+} from './objective-recurrence.service';
 import { MAX_OBJECTIVE_LEVELS, MAX_TREE_NODES } from './objective-tree';
 import { ObjectiveViewService } from './objective-view.service';
 import { ObjectiveWriterService } from './objective-writer.service';
@@ -224,9 +227,15 @@ export class ObjectivesService {
           sentFields(changes);
         const recurredBefore = node.recurrence !== 'none';
         applySettings(node, settings);
-        // Turned on later: from now, or a start long past would restart it at once.
+        // Turned on later: the period it would be in had it always repeated, so
+        // what was logged in it still counts and a start long past restarts
+        // nothing at once.
         if (!recurredBefore && node.recurrence !== 'none') {
-          node.periodStart = new Date().toISOString().slice(0, 10);
+          node.periodStart = currentPeriodStart(
+            node.startDate,
+            node.recurrence,
+            new Date().toISOString().slice(0, 10),
+          );
         }
         if (Object.keys(settings).length) {
           await recordActivity(manager, node.id, userId, 'edited');

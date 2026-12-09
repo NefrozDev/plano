@@ -48,6 +48,21 @@ export function periodStartAfter(
   return addMonths(start, (recurrence === 'monthly' ? 1 : 12) * count);
 }
 
+/**
+ * The start of the period `today` falls in, counted from `start`: where an
+ * objective would be had it repeated from its start. A start still to come is
+ * the first period.
+ */
+export function currentPeriodStart(
+  start: string,
+  recurrence: Exclude<ObjectiveRecurrence, 'none'>,
+  today: string,
+): string {
+  let count = 0;
+  while (periodStartAfter(start, recurrence, count + 1) <= today) count += 1;
+  return count ? periodStartAfter(start, recurrence, count) : start;
+}
+
 /** Moves a date by as long as `from` to `to`. */
 function shift(date: string, from: string, to: string): string {
   return toIso(
