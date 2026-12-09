@@ -174,6 +174,11 @@ export interface ObjectiveDetail extends ObjectiveSummary {
   contributions: ObjectiveContribution[];
   /** How the past periods of a recurring objective ended, latest first. */
   periods: ObjectivePeriodEntry[];
+  /**
+   * The day the tree's current period began: what is dated before it no longer
+   * counts, sub-objectives included. Null when the tree does not repeat.
+   */
+  periodStart: IsoDate | null;
   /** Its linked lists the user can open; others are left out, never named. */
   lists: ObjectiveLinkedList[];
   /** The signed-in user's own reminders. */

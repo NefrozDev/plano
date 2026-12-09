@@ -166,6 +166,7 @@ describe('ObjectiveRecurrenceService', () => {
       // The period it would be in had it always repeated: from 4 December.
       expect(updated.amount).toEqual({ current: 2, target: 10, unit: '' });
       expect(updated.percent).toBe(20);
+      expect(updated.periodStart).toBe('2026-12-04');
       expect(updated.periods).toEqual([]);
       await restart(objective.id, '2026-12-07');
       expect((await read(objective.id)).periods).toEqual([]);
@@ -189,6 +190,21 @@ describe('ObjectiveRecurrenceService', () => {
           })
         ).periodStart,
       ).toBe('2026-10-20');
+    });
+
+    it('tells when the current period began, down to the sub-objectives, and nothing when it does not repeat', async () => {
+      const top = await recurring('weekly', { completion: 'children' });
+      const child = await create({ parentId: top.id });
+      await restart(top.id, '2026-10-09');
+
+      expect((await read(top.id)).periodStart).toBe('2026-10-08');
+      // Their bars count from the same day.
+      expect((await read(child.id)).periodStart).toBe('2026-10-08');
+      expect((await create()).periodStart).toBeNull();
+      const stopped = await bed.objectives.update(top.id, bed.ada, {
+        recurrence: 'none',
+      });
+      expect(stopped.periodStart).toBeNull();
     });
 
     it('keeps the current period when the pace changes while on', async () => {

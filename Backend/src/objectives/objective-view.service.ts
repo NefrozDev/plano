@@ -182,6 +182,7 @@ export class ObjectiveViewService {
         percent,
         completed,
       })),
+      periodStart: tree.root.periodStart,
       lists: await this.linkedLists(node.id, userId),
       reminder: {
         frequency: preference?.reminderFrequency ?? 'none',

@@ -613,6 +613,23 @@ describe('ObjectiveMembersService', () => {
       }
     });
 
+    it('tells when a repeating tree began its period, as it decides what counts on their part, and nothing more', async () => {
+      const { top, branch, sibling } = await shareBranch();
+      const owner = await bed.objectives.update(top.id, bed.ada, {
+        recurrence: 'weekly',
+      });
+
+      const seen = await bed.objectives.findOne(branch.id, bed.bob);
+
+      expect(seen.periodStart).toBe(owner.periodStart);
+      expect(seen.periodStart).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(seen.recurrence).toBe('none');
+      expect(seen.periods).toEqual([]);
+      const text = JSON.stringify(seen);
+      expect(text).not.toContain(top.id);
+      expect(text).not.toContain(sibling.id);
+    });
+
     it('does not count the parent’s progress into what they see', async () => {
       const { top, branch, leaf } = await shareBranch();
 
