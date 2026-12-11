@@ -21,6 +21,7 @@ import { DropTermsAcceptance1795340000000 } from './1795340000000-drop-terms-acc
 import { AddListEntryChat1795420000000 } from './1795420000000-add-list-entry-chat';
 import { CreateUserBlocks1795500000000 } from './1795500000000-create-user-blocks';
 import { AddListEntryChatReads1795580000000 } from './1795580000000-add-list-entry-chat-reads';
+import { AlignObjectivePeriods1795660000000 } from './1795660000000-align-objective-periods';
 
 /** Every migration, oldest first; shared by the app and the in-memory test database. */
 export const MIGRATIONS = [
@@ -47,4 +48,5 @@ export const MIGRATIONS = [
   AddListEntryChat1795420000000,
   CreateUserBlocks1795500000000,
   AddListEntryChatReads1795580000000,
+  AlignObjectivePeriods1795660000000,
 ];

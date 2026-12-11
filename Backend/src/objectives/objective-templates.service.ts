@@ -19,6 +19,7 @@ import { ObjectiveTemplate } from './entities/objective-template.entity';
 import { Objective } from './entities/objective.entity';
 import { recordActivity } from './objective-activity.record';
 import { ObjectiveAccessService } from './objective-access.service';
+import { periodStartOf } from './objective-recurrence.service';
 import type { ObjectiveTree } from './objective-tree';
 import { ObjectivesService } from './objectives.service';
 import { ObjectiveWriterService } from './objective-writer.service';
@@ -218,7 +219,7 @@ export class ObjectiveTemplatesService {
         recurrence: place.parentId ? 'none' : node.recurrence,
         periodStart:
           !place.parentId && node.recurrence !== 'none'
-            ? place.startDate
+            ? periodStartOf(place.startDate, node.recurrence)
             : null,
       }),
     );

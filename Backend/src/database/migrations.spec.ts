@@ -180,6 +180,58 @@ describe('migrations', () => {
     ).toEqual([{ count: 0 }]);
   });
 
+  it('move repeating objectives to the calendar period of today, or of a start still to come', async () => {
+    const align = MIGRATIONS.findIndex(
+      (migration) => migration.name === 'AlignObjectivePeriods1795660000000',
+    );
+    const before = new DataSource({
+      type: 'postgres',
+      url: database.url,
+      migrations: MIGRATIONS.slice(0, align),
+    });
+    await before.initialize();
+    await before.runMigrations();
+    await before.query(
+      `INSERT INTO users (id, "firstName", "lastName", username, "normalizedUsername", email, "normalizedEmail")
+       VALUES ('ada', 'Ada', 'L', 'ada', 'ada', 'ada@example.com', 'ada@example.com')`,
+    );
+    // Started on the cadence of their start date, long ago or still to come.
+    const objectives: [string, string | null, string, string | null][] = [
+      ['past-month', null, 'monthly', '2020-01-15'],
+      ['future-month', null, 'monthly', '2099-06-17'],
+      ['future-week', null, 'weekly', '2099-06-17'],
+      ['future-year', null, 'yearly', '2099-06-17'],
+      ['once', null, 'none', null],
+      ['child', 'past-month', 'none', '2020-01-15'],
+    ];
+    for (const [id, parentId, recurrence, periodStart] of objectives) {
+      await before.query(
+        `INSERT INTO objectives (id, "rootId", "parentId", "ownerId", title, category, completion, "startDate", recurrence, "periodStart")
+         VALUES ($1, $2, $3, 'ada', 'Lire', 'personal', 'habit', '2020-01-15', $4, $5)`,
+        [id, parentId ?? id, parentId, recurrence, periodStart],
+      );
+    }
+    await before.destroy();
+
+    await dataSource.runMigrations();
+
+    const thisMonth = `${new Date().toISOString().slice(0, 7)}-01`;
+    expect(
+      await dataSource.query(
+        `SELECT id, "periodStart" FROM objectives ORDER BY id`,
+      ),
+    ).toEqual([
+      // A malformed child row is not a period: only top-level ones move.
+      { id: 'child', periodStart: '2020-01-15' },
+      { id: 'future-month', periodStart: '2099-06-01' },
+      // 17 June 2099 is a Wednesday.
+      { id: 'future-week', periodStart: '2099-06-15' },
+      { id: 'future-year', periodStart: '2099-01-01' },
+      { id: 'once', periodStart: null },
+      { id: 'past-month', periodStart: thisMonth },
+    ]);
+  });
+
   // Every migration down and back: slower than the default 5 s on a cold server.
   it(
     'can be reverted down to an empty schema',

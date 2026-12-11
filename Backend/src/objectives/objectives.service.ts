@@ -24,6 +24,7 @@ import { ObjectivePreferencesService } from './objective-preferences.service';
 import {
   currentPeriodStart,
   ObjectiveRecurrenceService,
+  periodStartOf,
 } from './objective-recurrence.service';
 import { MAX_OBJECTIVE_LEVELS, MAX_TREE_NODES } from './objective-tree';
 import { ObjectiveViewService } from './objective-view.service';
@@ -77,9 +78,9 @@ export function applySettings(
       errorCode('objectives.topLevelOnlyRepeats'),
     );
   }
-  // Changing what repeats starts a new period from the objective's start.
+  // A new recurrence starts with the calendar period of the objective's start.
   if (node.recurrence === 'none') node.periodStart = null;
-  else node.periodStart ??= node.startDate;
+  else node.periodStart ??= periodStartOf(node.startDate, node.recurrence);
 }
 
 /** Objectives and their tree: creating, reading, editing, deleting. */
@@ -225,12 +226,15 @@ export class ObjectivesService {
       async ({ tree, node }, manager) => {
         const { archived, paused, assignedToUserId, ...settings } =
           sentFields(changes);
-        const recurredBefore = node.recurrence !== 'none';
+        const recurrenceBefore = node.recurrence;
         applySettings(node, settings);
-        // Turned on later: the period it would be in had it always repeated, so
-        // what was logged in it still counts and a start long past restarts
+        // Turned on later or changed: the calendar period of today, so what
+        // was logged in it still counts and a start long past restarts
         // nothing at once.
-        if (!recurredBefore && node.recurrence !== 'none') {
+        if (
+          node.recurrence !== 'none' &&
+          node.recurrence !== recurrenceBefore
+        ) {
           node.periodStart = currentPeriodStart(
             node.startDate,
             node.recurrence,

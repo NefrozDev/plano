@@ -23,44 +23,53 @@ function toIso(date: Date): string {
   return date.toISOString().slice(0, 10);
 }
 
-/** The same day of a later month, or the last one when that month is shorter. */
-function addMonths(date: string, months: number): string {
-  const start = toDate(date);
-  const target = new Date(
-    Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + months, 1),
-  );
-  const lastDay = new Date(
-    Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0),
-  ).getUTCDate();
-  target.setUTCDate(Math.min(start.getUTCDate(), lastDay));
-  return toIso(target);
-}
+type Recurrence = Exclude<ObjectiveRecurrence, 'none'>;
 
-/** The day the `count`-th next period starts, counted from `start`. */
-export function periodStartAfter(
-  start: string,
-  recurrence: Exclude<ObjectiveRecurrence, 'none'>,
-  count = 1,
-): string {
+/**
+ * The first day of the calendar week (Monday), month or year `date` is in.
+ * Periods follow the calendar: "this month" is every day of the month, ticked
+ * before the objective was created or its pace turned on included.
+ */
+export function periodStartOf(date: string, recurrence: Recurrence): string {
+  const day = toDate(date);
   if (recurrence === 'weekly') {
-    return toIso(new Date(toDate(start).getTime() + 7 * count * DAY_MS));
+    const sinceMonday = (day.getUTCDay() + 6) % 7;
+    return toIso(new Date(day.getTime() - sinceMonday * DAY_MS));
   }
-  return addMonths(start, (recurrence === 'monthly' ? 1 : 12) * count);
+  const month = recurrence === 'monthly' ? day.getUTCMonth() : 0;
+  return toIso(new Date(Date.UTC(day.getUTCFullYear(), month, 1)));
 }
 
 /**
- * The start of the period `today` falls in, counted from `start`: where an
- * objective would be had it repeated from its start. A start still to come is
- * the first period.
+ * The day the `count`-th next period starts after the one `start` is in.
+ * `start` may fall inside its period (restarted by hand): that period still
+ * ends with the calendar's.
+ */
+export function periodStartAfter(
+  start: string,
+  recurrence: Recurrence,
+  count = 1,
+): string {
+  const first = toDate(periodStartOf(start, recurrence));
+  if (recurrence === 'weekly') {
+    return toIso(new Date(first.getTime() + 7 * count * DAY_MS));
+  }
+  const months = (recurrence === 'monthly' ? 1 : 12) * count;
+  return toIso(
+    new Date(Date.UTC(first.getUTCFullYear(), first.getUTCMonth() + months, 1)),
+  );
+}
+
+/**
+ * The start of the period `today` falls in; for a start still to come, the
+ * start of the period that start is in.
  */
 export function currentPeriodStart(
   start: string,
-  recurrence: Exclude<ObjectiveRecurrence, 'none'>,
+  recurrence: Recurrence,
   today: string,
 ): string {
-  let count = 0;
-  while (periodStartAfter(start, recurrence, count + 1) <= today) count += 1;
-  return count ? periodStartAfter(start, recurrence, count) : start;
+  return periodStartOf(start > today ? start : today, recurrence);
 }
 
 /** Moves a date by as long as `from` to `to`. */
@@ -195,12 +204,7 @@ export class ObjectiveRecurrenceService {
         'none'
       >;
       const periodStart = root.periodStart!;
-
-      let count = 1;
-      while (periodStartAfter(periodStart, recurrence, count + 1) <= today) {
-        count += 1;
-      }
-      const next = periodStartAfter(periodStart, recurrence, count);
+      const next = periodStartOf(today, recurrence);
       const ended = periodStartAfter(periodStart, recurrence);
 
       await manager.insert(ObjectivePeriod, {
@@ -221,6 +225,8 @@ export class ObjectiveRecurrenceService {
         if (node.dueDate) node.dueDate = shift(node.dueDate, periodStart, next);
         node.startDate = shift(node.startDate, periodStart, next);
       }
+      // Created mid-period, it would otherwise start after its new period does.
+      root.startDate = next;
       root.periodStart = next;
       await manager.save([...tree.nodes]);
       await recordActivity(manager, root.id, null, 'restarted');
