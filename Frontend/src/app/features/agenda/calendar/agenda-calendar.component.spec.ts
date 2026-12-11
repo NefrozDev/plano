@@ -69,6 +69,8 @@ describe('AgendaCalendarComponent', () => {
     // Just the date: the button itself opens the date picker, no arrow needed.
     expect(element().querySelector('.date-bar .title')?.textContent?.trim()).toBe('Jeudi 15 octobre');
     expect(element().querySelector('.date-bar .today')).toBeNull();
+    // Both arrows come before the title, so its length never moves them.
+    expect(Array.from(element().querySelectorAll('.date-bar > button'), (button) => button.className)).toEqual(['nav', 'nav', 'title']);
     expect(cardTitles()).toEqual(['Rendez-vous projet', 'Courses', 'Déjeuner', 'Appel avec Camille', 'Sport', 'Lait', 'Restaurant']);
     expect(element().querySelector('.agenda-header .tab-title h1 + .tab-subtitle')?.textContent).toBe('Aujourd’hui : 7');
     const rows = Array.from(element().querySelectorAll('.timeline > div'));

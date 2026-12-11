@@ -24,12 +24,13 @@
 </header>
 
 <div class="date-bar">
+  <!-- Both arrows before the title: its width changes with the period, they must not move. -->
   <button class="nav" type="button" [attr.aria-label]="'agenda.calendar.previous' | transloco" (click)="shift(-1)">‹</button>
+  <button class="nav" type="button" [attr.aria-label]="'agenda.calendar.next' | transloco" (click)="shift(1)">›</button>
   <button class="title" type="button" [attr.aria-label]="'agenda.calendar.pickDateFrom' | transloco: { title: title() }" (click)="openDatePicker(picker)">
     {{ title() }}
   </button>
   <input #picker class="picker" type="date" tabindex="-1" aria-hidden="true" [attr.aria-label]="'agenda.calendar.pickDate' | transloco" [value]="date()" (change)="pickDate(picker.value)" />
-  <button class="nav" type="button" [attr.aria-label]="'agenda.calendar.next' | transloco" (click)="shift(1)">›</button>
   @if (date() !== today) {
     <button class="today" type="button" (click)="go({ date: today })">{{ 'agenda.calendar.today' | transloco }}</button>
   }
