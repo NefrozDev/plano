@@ -489,7 +489,6 @@
       "next": "Next period",
       "pickDate": "Pick a date",
       "pickDateFrom": "Pick a date, {{title}}",
-      "today": "Today",
       "invitations": "Pending invitations ({{count}})",
       "answer": "Reply",
       "create": "Create an event",

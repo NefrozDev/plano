@@ -68,9 +68,8 @@ describe('AgendaCalendarComponent', () => {
 
     // Just the date: the button itself opens the date picker, no arrow needed.
     expect(element().querySelector('.date-bar .title')?.textContent?.trim()).toBe('Jeudi 15 octobre');
-    expect(element().querySelector('.date-bar .today')).toBeNull();
-    // Both arrows come before the title, so its length never moves them.
-    expect(Array.from(element().querySelectorAll('.date-bar > button'), (button) => button.className)).toEqual(['nav', 'nav', 'title']);
+        // One arrow on each side of a title of fixed width, so they never move.
+    expect(Array.from(element().querySelectorAll('.date-bar > button'), (button) => button.className)).toEqual(['nav', 'title', 'nav']);
     expect(cardTitles()).toEqual(['Rendez-vous projet', 'Courses', 'Déjeuner', 'Appel avec Camille', 'Sport', 'Lait', 'Restaurant']);
     expect(element().querySelector('.agenda-header .tab-title h1 + .tab-subtitle')?.textContent).toBe('Aujourd’hui : 7');
     const rows = Array.from(element().querySelectorAll('.timeline > div'));
@@ -124,7 +123,9 @@ describe('AgendaCalendarComponent', () => {
     expect(element().querySelector('.agenda-header .tab-subtitle')?.textContent).toBe('Aujourd’hui : 6');
     expect(element().querySelector('.timeline .time')?.textContent).toBe('Journée');
 
-    (element().querySelector('.date-bar .today') as HTMLButtonElement).click();
+    // The subtitle counting today leads back to it; no other today button.
+    expect(element().querySelector('.date-bar .today')).toBeNull();
+    (element().querySelector('.agenda-header .today-link') as HTMLButtonElement).click();
     await settle();
     expect(router.url).toBe('/agenda?view=day&date=2026-10-15');
 

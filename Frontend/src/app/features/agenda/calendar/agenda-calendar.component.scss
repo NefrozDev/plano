@@ -10,9 +10,8 @@
 .badge { position: absolute; top: 0; right: 0; display: grid; min-width: 1rem; height: 1rem; place-items: center; border-radius: 1rem; background: var(--color-primary); color: white; font-size: .6rem; font-style: normal; font-weight: 750; }
 .date-bar { position: relative; display: flex; gap: .2rem; align-items: center; padding: 0 .8rem .4rem; }
 .date-bar .nav { width: 2rem; height: 2rem; border: 0; border-radius: 50%; background: transparent; color: #4c5568; cursor: pointer; font-size: 1.3rem; }
-.date-bar .title { padding: .3rem .4rem; border: 0; background: transparent; color: var(--color-primary); cursor: pointer; font: inherit; font-size: .9rem; font-weight: 750; }
-.picker { position: absolute; bottom: 0; left: 5rem; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none; }
-.date-bar .today { margin-left: auto; padding: .3rem .7rem; border: 1px solid #c9d5f5; border-radius: 1rem; background: white; color: var(--color-primary); cursor: pointer; font-size: .7rem; font-weight: 700; }
+.date-bar .title { width: min(15rem, 100% - 4.5rem); padding: .3rem .4rem; text-align: center; border: 0; background: transparent; color: var(--color-primary); cursor: pointer; font: inherit; font-size: .9rem; font-weight: 750; }
+.picker { position: absolute; bottom: 0; left: 3rem; width: 1px; height: 1px; border: 0; opacity: 0; pointer-events: none; }
 .view-body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
 .view-body.week { display: flex; flex-direction: column; overflow: hidden; }
 .fab { position: absolute; z-index: 5; right: 1.2rem; bottom: 5.4rem; display: grid; width: 3.3rem; height: 3.3rem; place-items: center; border-radius: 50%; background: var(--color-primary); box-shadow: 0 .6rem 1.2rem rgb(50 91 226 / 32%); color: white; }
@@ -39,3 +38,7 @@
   :host { --screen-width: 90rem; }
   .fab { right: 1.75rem; bottom: 1.75rem; }
 }
+/* Flush with the title above: no padding, only the text. */
+.today-link { min-height: 1.5rem; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .15em; }
+.today-link:hover { color: var(--color-primary); text-decoration-color: currentColor; }
+.today-link:focus-visible { border-radius: .2rem; outline: 3px solid var(--color-focus); outline-offset: 2px; }
