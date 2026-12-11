@@ -89,6 +89,9 @@ describe('DashboardComponent', () => {
       ['12', '13', '14', '15', '16', '17', '18'],
     );
     expect(week.querySelector('.week-day.selected')?.textContent).toContain('jeu');
+    // Both names are rendered; the stylesheet picks the full one on a computer.
+    expect(week.querySelector('.week-day.selected .long')?.textContent).toBe('jeudi');
+    expect(week.querySelector('.week-day.selected .short')?.textContent).toBe('jeu');
     expect(week.querySelector('[aria-current="date"]')).toBe(week.querySelector('.week-day.selected'));
     expect(week.querySelectorAll('[aria-current]')).toHaveLength(1);
     // Titled like the other home sections.

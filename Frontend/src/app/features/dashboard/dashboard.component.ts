@@ -5,7 +5,7 @@ import { AuthService } from '../../core/auth/auth.service';
 import { BottomNavComponent } from '../../shared/ui/bottom-nav.component';
 import { UserAvatarComponent } from '../../shared/ui/user-avatar.component';
 import { CountPipe, t } from '../../core/i18n/translate';
-import { addDays, formatShortWeekday, parseIsoDate, startOfWeek } from '../../core/time/dates';
+import { addDays, formatShortWeekday, formatWeekday, parseIsoDate, startOfWeek } from '../../core/time/dates';
 import { dueCaption, objectiveTint } from '../objectives/objective.utils';
 import { ObjectivesStore } from '../objectives/objectives.store';
 import { AgendaStore } from '../agenda/agenda.store';
@@ -45,6 +45,7 @@ export class DashboardComponent {
       return {
         date,
         label: formatShortWeekday(date),
+        longLabel: formatWeekday(date),
         day: parseIsoDate(date).getDate(),
         selected: date === today,
         hasEvent: this.agendaStore.itemsOn(date).length > 0,

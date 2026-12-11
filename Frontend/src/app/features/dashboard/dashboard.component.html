@@ -54,7 +54,9 @@
           [class.selected]="day.selected"
           [attr.aria-current]="day.selected ? 'date' : null"
         >
-          <span>{{ day.label }}</span
+          <!-- The full name where a computer has room for it. -->
+          <span class="short">{{ day.label }}</span
+          ><span class="long">{{ day.longLabel }}</span
           ><strong>{{ day.day }}</strong>
           @if (day.hasEvent) {
             <i role="img" [attr.aria-label]="'dashboard.eventPlanned' | transloco"></i>
