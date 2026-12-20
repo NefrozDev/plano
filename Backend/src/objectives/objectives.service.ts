@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import type {
+  ObjectiveCategory,
   ObjectiveDetail,
   ObjectiveSettingsFields,
   ObjectiveSummary,
@@ -26,7 +27,11 @@ import {
   ObjectiveRecurrenceService,
   periodStartOf,
 } from './objective-recurrence.service';
-import { MAX_OBJECTIVE_LEVELS, MAX_TREE_NODES } from './objective-tree';
+import {
+  MAX_OBJECTIVE_LEVELS,
+  MAX_TREE_NODES,
+  type ObjectiveTree,
+} from './objective-tree';
 import { ObjectiveViewService } from './objective-view.service';
 import { ObjectiveWriterService } from './objective-writer.service';
 import { errorCode } from '../errors/error-code';
@@ -81,6 +86,26 @@ export function applySettings(
   // A new recurrence starts with the calendar period of the objective's start.
   if (node.recurrence === 'none') node.periodStart = null;
   else node.periodStart ??= periodStartOf(node.startDate, node.recurrence);
+}
+
+/**
+ * A sub-objective starts in its parent's category: those still in the parent's
+ * old one follow it down, while one put elsewhere keeps its own, and so does
+ * everything below it. Answers what changed.
+ */
+function followCategory(
+  tree: ObjectiveTree,
+  parentId: string,
+  previous: ObjectiveCategory,
+  category: ObjectiveCategory,
+): Objective[] {
+  return tree
+    .childrenOf(parentId)
+    .filter((child) => child.category === previous)
+    .flatMap((child) => {
+      child.category = category;
+      return [child, ...followCategory(tree, child.id, previous, category)];
+    });
 }
 
 /** Objectives and their tree: creating, reading, editing, deleting. */
@@ -227,7 +252,13 @@ export class ObjectivesService {
         const { archived, paused, assignedToUserId, ...settings } =
           sentFields(changes);
         const recurrenceBefore = node.recurrence;
+        const categoryBefore = node.category;
         applySettings(node, settings);
+        if (node.category !== categoryBefore) {
+          await manager.save(
+            followCategory(tree, node.id, categoryBefore, node.category),
+          );
+        }
         // Turned on later or changed: the calendar period of today, so what
         // was logged in it still counts and a start long past restarts
         // nothing at once.

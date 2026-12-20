@@ -389,6 +389,47 @@ describe('ObjectivesService', () => {
       });
     });
 
+    it('takes the sub-objectives left in its category along, not those put elsewhere', async () => {
+      const top = await create({ category: 'health' });
+      const along = await create({ parentId: top.id, title: 'Suit' });
+      const belowAlong = await create({
+        parentId: along.id,
+        title: 'Suit aussi',
+      });
+      const elsewhere = await create({
+        parentId: top.id,
+        title: 'Ailleurs',
+        category: 'finance',
+      });
+      const belowElsewhere = await create({
+        parentId: elsewhere.id,
+        title: 'Sous ailleurs',
+      });
+
+      const updated = await bed.objectives.update(top.id, bed.ada, {
+        category: 'learning',
+      });
+
+      expect(updated.children.map(({ category }) => category)).toEqual([
+        'learning',
+        'finance',
+      ]);
+      expect((await row(belowAlong.id)).category).toBe('learning');
+      // Under a sub-objective that kept its own category, nothing follows.
+      expect((await row(belowElsewhere.id)).category).toBe('health');
+    });
+
+    it('leaves the objectives above a sub-objective in their category', async () => {
+      const top = await create({ category: 'health' });
+      const child = await create({ parentId: top.id, title: 'Sous' });
+      const grandchild = await create({ parentId: child.id, title: 'Dessous' });
+
+      await bed.objectives.update(child.id, bed.ada, { category: 'finance' });
+
+      expect((await row(top.id)).category).toBe('health');
+      expect((await row(grandchild.id)).category).toBe('finance');
+    });
+
     it('clears the settings of the mode it leaves', async () => {
       const objective = await create({
         completion: 'metric',
